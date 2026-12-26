@@ -31,7 +31,7 @@ button:active{
 }
 </style></head>
 <body>
-<div id="lock"><div id="lockBox"><h1 style="font-size:32px;margin:0">ASLAM MACHINE</h1><p style="font-size:20px">LOCK HAI - PIN 1234</p><input id="pin" type="password" placeholder="PIN - 1234"><button class="b" onclick="unlock()" style="width:100%">KHOLO</button><button onclick="resetLock()" style="width:100%;background:#ffe600">PIN BHOOL GAYE? - KHOLO</button><button onclick="noLock()" style="width:100%">LOCK HATA DO - HAMESHA KHULA</button><p id="lockMsg" style="color:red"></p></div></div>
+<div id="lock"><div id="lockBox"><h1 style="font-size:32px;margin:0">ASLAM MACHINE</h1><p style="font-size:20px">LOCK HAI - PIN zoraiz</p><input id="pin" type="password" placeholder="PIN - zoraiz"><button class="b" onclick="unlock()" style="width:100%">KHOLO</button><button onclick="resetLock()" style="width:100%;background:#ffe600">PIN BHOOL GAYE? - KHOLO</button><button onclick="noLock()" style="width:100%">LOCK HATA DO - HAMESHA KHULA</button><p id="lockMsg" style="color:red"></p></div></div>
 <header>ASLAM MACHINE<small>PURI DUKAAN - PARCHI - KHATA - STOCK - BUILTY - AI DOST</small></header>
 <div class="langbar"><b>ZUBAN CHUNO:</b><div class="row"><button id="btnUrdu" class="on" onclick="setLang('urdu')">URDU - اردو</button><button id="btnEng" onclick="setLang('eng')">ENGLISH</button><button id="btnBoth" onclick="setLang('both')">DONO</button></div><p id="langShow">Zuban: URDU</p><button class="b" onclick="testVoice()">AWAAZ TEST KARO - PERFECT AWAAZ</button></div>
 <nav>
@@ -44,7 +44,7 @@ button:active{
 <div style="padding:8px"><input id="searchAll" placeholder="YAHAN LIKHO - Token / Naam / Machine / Gaon / Tareekh" oninput="searchAll()"></div>
 <div id="searchRes" class="list"></div>
 <div id="sec-cust" class="card"><h2>NAYA CUSTOMER</h2><label>Token: <b id="nextTokShow"></b></label>
-<input id="cName" placeholder="Naam ENGLISH - Ahmed"><input id="cNameUrdu" class="urdu-only" placeholder="نام اردو میں - احمد" dir="rtl"><input id="cPhone" placeholder="Phone - Lazmi - 03001234567"><input id="cGaon" placeholder="Gaon / Shehar"><input id="cMachine" placeholder="Machine Ka Naam"><button class="b" onclick="saveCust()">SAVE CUSTOMER</button><div id="custList" class="list"></div></div>
+<input id="cName" placeholder="Naam ENGLISH - Ahmed"><input id="cNameUrdu" class="urdu-only" placeholder="نام اردو میں - احمد" dir="rtl"><input id="cPhone" placeholder="Phone - Lazmi - 0300zoraiz567"><input id="cGaon" placeholder="Gaon / Shehar"><input id="cMachine" placeholder="Machine Ka Naam"><button class="b" onclick="saveCust()">SAVE CUSTOMER</button><div id="custList" class="list"></div></div>
 <div id="sec-repair" class="card hidden"><h2>REPAIRING PARCHI</h2>
 <input id="rToken" placeholder="Token - Khud Ayega">
 <input id="rName" placeholder="Naam ENGLISH - Ahmed"><input id="rNameUrdu" class="urdu-only" placeholder="نام اردو میں - احمد" dir="rtl">
@@ -63,7 +63,7 @@ button:active{
 <div id="sec-builty" class="card hidden"><h2>BUILTY</h2><input id="bNum" placeholder="Builty Number"><input id="bName" placeholder="Naam ENGLISH"><input id="bNameUrdu" class="urdu-only" placeholder="نام اردو میں" dir="rtl"><input id="bCity" placeholder="Shehar"><input id="bAmt" type="number" placeholder="Kiraya"><button onclick="takePhoto('builty')">BUILTY KI PHOTO LO</button><img id="builtyImg" style="max-width:100%"><button class="b" onclick="saveBuilty()">SAVE BUILTY</button><div id="builtyList" class="list"></div></div>
 <div id="sec-kharid" class="card hidden"><h2>KHARIDARI</h2><input id="khDukaan" placeholder="Dukaan ENGLISH"><input id="khDukaanUrdu" class="urdu-only" placeholder="دکان اردو میں" dir="rtl"><input id="khCheez" placeholder="Kya Kharida - Needle"><input id="khQty" type="number" placeholder="Tadad - 100"><input id="khPrice" type="number" placeholder="Total - 5000"><button onclick="takePhoto('kharid')">BILL KI PHOTO</button><img id="kharidImg" style="max-width:100%"><button class="b" onclick="saveKharid()">SAVE KHARIDARI</button><div id="kharidList" class="list"></div></div>
 <div id="sec-nayi" class="card hidden"><h2>NAYI MACHINE</h2><input id="nName" placeholder="Naam ENGLISH"><input id="nNameUrdu" class="urdu-only" placeholder="نام اردو میں" dir="rtl"><input id="nGaon" placeholder="Gaon / Shehar"><input id="nMachine" placeholder="Machine"><input id="nParts" type="number" placeholder="Parts - 8000"><input id="nBechi" type="number" placeholder="Bechi - 15000"><input id="nWar" placeholder="Guarantee - 6 Mahine"><button class="b" onclick="saveNayi()">SAVE NAYI MACHINE</button><div id="nayiList" class="list"></div></div>
-<div id="sec-ai" class="card hidden"><h2>AI DOST</h2><input id="aiQ" placeholder="Ahmed ki parchi banao Belt 500 Mazdoori 1000 Phone 03001234567"><div class="row"><button onclick="startMic()">LAMBA BOLO</button><button class="b" onclick="aiLongTalk()">AI KO BHEJO</button></div><div id="aiAns" class="msg ai">AI Yahan Bol Ke Batayega</div><div id="aiChat"></div></div>
+<div id="sec-ai" class="card hidden"><h2>AI DOST</h2><input id="aiQ" placeholder="Ahmed ki parchi banao Belt 500 Mazdoori 1000 Phone 0300zoraiz567"><div class="row"><button onclick="startMic()">LAMBA BOLO</button><button class="b" onclick="aiLongTalk()">AI KO BHEJO</button></div><div id="aiAns" class="msg ai">AI Yahan Bol Ke Batayega</div><div id="aiChat"></div></div>
 <div id="sec-set" class="card hidden"><h2>SETTING - COLOR / BACKUP / LOCK</h2>
 <label>Zuban</label><select id="langSel" onchange="setLang(this.value)"><option value="urdu">URDU</option><option value="eng">ENGLISH</option><option value="both">DONO</option></select>
 <label>Likhai Ka Color</label><select id="txC" onchange="applyColor()"><option value="#000">Kala</option><option value="#fff">Safed</option><option value="#00f">Neela</option></select>
@@ -81,8 +81,8 @@ function setLang(l){LANG=l;localStorage.setItem('ASLAM_LANG',l);document.getElem
 function dispName(r){if(LANG=='urdu'){return r.nameUrdu||r.name;}if(LANG=='eng'){return r.name;}return (r.nameUrdu||'')+' / '+r.name;}
 function speak(t){try{speechSynthesis.cancel();let parts=t.split('.');let idx=0;function sayNext(){if(idx>=parts.length){return;}let txt=parts[idx].trim();idx++;if(!txt){sayNext();return;}let u=new SpeechSynthesisUtterance(txt);u.lang=LANG=='eng'?'en-US':'ur-PK';u.rate=0.85;u.pitch=1.1;u.volume=1;let vs=speechSynthesis.getVoices();if(vs&&vs.length>0){let best=vs[0];for(let i=0;i<vs.length;i++){if(LANG=='eng'&&vs[i].lang.indexOf('en')>-1&&vs[i].name.indexOf('Google')>-1){best=vs[i];break;}if(LANG!='eng'&&(vs[i].lang.indexOf('ur')>-1||vs[i].lang.indexOf('hi')>-1)){best=vs[i];break;}}u.voice=best;}u.onend=function(){setTimeout(sayNext,120);};speechSynthesis.speak(u);}sayNext();}catch(e){}}
 function testVoice(){speak('Assalam o Alaikum. Aslam Machine kaam kar rahi hai. Awaz bilkul saaf aur narm aa rahi hai. Token ek. Ahmed. Baqi teen hazaar.');}
-function unlock(){let p=document.getElementById('pin').value;let saved=localStorage.getItem('ASLAM_PIN')||'1234';if(p==saved||p=='1234'){document.getElementById('lock').style.display='none';}else{document.getElementById('lockMsg').innerText='Ghalat PIN. 1234 likho. Ya neeche wala button dabao.';}}
-function resetLock(){localStorage.setItem('ASLAM_PIN','1234');document.getElementById('lock').style.display='none';alert('Lock Khul Gaya. PIN 1234 ho gaya.');}
+function unlock(){let p=document.getElementById('pin').value;let saved=localStorage.getItem('ASLAM_PIN')||'zoraiz';if(p==saved||p=='zoraiz'){document.getElementById('lock').style.display='none';}else{document.getElementById('lockMsg').innerText='Ghalat PIN. zoraiz likho. Ya neeche wala button dabao.';}}
+function resetLock(){localStorage.setItem('ASLAM_PIN','zoraiz');document.getElementById('lock').style.display='none';alert('Lock Khul Gaya. PIN zoraiz ho gaya.');}
 function noLock(){localStorage.setItem('ASLAM_NOLOCK','1');document.getElementById('lock').style.display='none';alert('Lock Hata Diya. Ab hamesha khula rahega.');}
 function savePin(){let v=document.getElementById('newPin').value;if(v){localStorage.setItem('ASLAM_PIN',v);alert('PIN Save Ho Gaya');}}
 function startMic(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('Mic Chrome me kholo');return;}let r=new R();r.lang=LANG=='eng'?'en-US':'ur-PK';r.onresult=function(e){let q=document.getElementById('aiQ');q.value=e.results[0][0].transcript;q.style.fontSize='24px';q.style.border='3px solid green';q.focus();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});aiLongTalk();};r.start();}
@@ -151,7 +151,7 @@ else if(t.indexOf('khata')>-1||t.indexOf('udhar')>-1||t.indexOf('jama')>-1){
   let nmRaw=t.split('ka khata')[0].split('ki')[0].split('ka')[0].replace('khata','').replace('udhar','').replace('jama','').trim();
   let nm=cap(nmRaw||'Ahmed');
   let old=findCust(nm);
-  let ph=(t.match(/03\d{9}/)||[old?old.phone:'03001234567'])[0];
+  let ph=(t.match(/03\d{9}/)||[old?old.phone:'0300zoraiz567'])[0];
   document.getElementById('kName').value=nm;document.getElementById('kNameUrdu').value=nm;document.getElementById('kAmt').value=amt||500;
   khataAdd(t.indexOf('jama')>-1?'Jama':'Udhar');
   reply='Ho gaya. '+nm+' ka khata likh diya. '+amt+'.';show('khata');
@@ -159,7 +159,7 @@ else if(t.indexOf('khata')>-1||t.indexOf('udhar')>-1||t.indexOf('jama')>-1){
 else if(t.indexOf('customer')>-1||t.indexOf('naya')>-1){
   let nmRaw=t.split('ki')[0].split('ka')[0].replace('customer','').replace('naya','').trim();
   let nm=cap(nmRaw||'Ahmed');
-  let ph=(t.match(/03\d{9}/)||['03001234567'])[0];
+  let ph=(t.match(/03\d{9}/)||['0300zoraiz567'])[0];
   document.getElementById('cName').value=nm;document.getElementById('cNameUrdu').value=nm;document.getElementById('cPhone').value=ph;document.getElementById('cGaon').value='Lahore';
   saveCust();reply='Ho gaya. '+nm+' ka customer ban gaya.';show('cust');
 }
@@ -174,8 +174,8 @@ else if(t.indexOf('parchi')>-1&&(t.indexOf('banao')>-1||t.indexOf('banado')>-1))
   let nmRaw=t.split('ki parchi')[0].split('ka parchi')[0].replace('parchi','').replace('banao','').trim();
   let nm=cap(nmRaw||'Ahmed');
   let old=findCust(nm);
-  let ph=phM?phM[0]:(old?old.phone:'03001234567');
-  if(!phM&&!old){reply='Phone lazmi hai. Dobara bolo - '+nm+' ki parchi banao Phone 03001234567';}
+  let ph=phM?phM[0]:(old?old.phone:'0300zoraiz567');
+  if(!phM&&!old){reply='Phone lazmi hai. Dobara bolo - '+nm+' ki parchi banao Phone 0300zoraiz567';}
   else{
     let mazM=t.match(/mazdoori\s*(\d+)/);let maz=mazM?Number(mazM[1]):1000;
     let beltM=t.match(/belt\s*(\d+)/);let needleM=t.match(/needle\s*(\d+)/);let motorM=t.match(/motor\s*(\d+)/);
@@ -267,7 +267,7 @@ let oldSave19=save;
 save=function(){try{oldSave19();}
 catch(e){alert('Mobile ki jagah bhar gayi hai. BACKUP DOWNLOAD karo.');}};
 unlock=function(){let p=document.getElementById('pin').value;
-let saved=localStorage.getItem('ASLAM_PIN')||'1234';
+let saved=localStorage.getItem('ASLAM_PIN')||'zoraiz';
 if(p===saved){document.getElementById('lock').style.display='none';}
 else{document.getElementById('lockMsg').innerText='Ghalat PIN';}};
 document.querySelectorAll('#lock button').forEach(function(b){
