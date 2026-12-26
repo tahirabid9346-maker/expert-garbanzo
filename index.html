@@ -1,0 +1,970 @@
+html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASLAM MACHINE</title>
+<link href="https://fonts.googleapis.com/css2?family=Gulzar&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#fff8dc;color:#000;font-weight:900}
+.urdu-only{font-family:'Noto Nastaliq Urdu','Gulzar',serif!important;direction:rtl;line-height:2.2;font-size:22px}
+header{background:#000;color:#ffe600;text-align:center;padding:20px 10px;font-size:34px;border-bottom:8px solid #ffe600}
+header small{display:block;color:#fff;font-size:18px;margin-top:6px}
+nav{display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:#ffe600;border-bottom:4px solid #000}
+button{padding:15px 12px;font-size:18px;font-weight:900;border:3px solid #000;border-radius:14px;background:#fff;color:#000;cursor:pointer;font-family:Arial;box-shadow:3px 3px 0 #000}
+button.b{background:#000;color:#ffe600}button.on{background:#000;color:#ffe600}
+.card{background:#fff;border:4px solid #000;border-radius:18px;padding:16px;margin:12px;box-shadow:5px 5px 0 #000}
+input,select{width:100%;padding:15px;margin:8px 0;font-size:20px;font-weight:900;border:3px solid #000;border-radius:14px;background:#fffbe6;color:#000;font-family:Arial}
+input.urdu-only{font-family:'Noto Nastaliq Urdu','Gulzar',serif}
+label{font-size:18px}.row{display:flex;gap:8px}.row>*{flex:1}
+.list{margin:10px}.item{background:#fffbe6;border:3px solid #000;border-radius:14px;padding:13px;margin:9px;font-size:18px}
+.msg{padding:13px;margin:7px;border:3px solid #000;border-radius:14px;background:#fff}.ai{background:#c6e0ff}.me{background:#fff7a8}
+.hidden{display:none!important}.langbar{background:#fff;border:4px solid #000;border-radius:14px;padding:12px;margin:12px;box-shadow:4px 4px 0 #000}
+#lock{position:fixed;inset:0;background:#ffe600;display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+#lockBox{background:#fff;border:5px solid #000;border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;box-shadow:6px 6px 0 #000}
+button{
+  transition:transform .08s, box-shadow .08s, filter .08s;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+button:active{
+  transform:translateY(4px) scale(.97) !important;
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.3) !important;
+  filter:brightness(.82);
+}
+</style></head>
+<body>
+<div id="lock"><div id="lockBox"><h1 style="font-size:32px;margin:0">ASLAM MACHINE</h1><p style="font-size:20px">LOCK HAI - PIN 1234</p><input id="pin" type="password" placeholder="PIN - 1234"><button class="b" onclick="unlock()" style="width:100%">KHOLO</button><button onclick="resetLock()" style="width:100%;background:#ffe600">PIN BHOOL GAYE? - KHOLO</button><button onclick="noLock()" style="width:100%">LOCK HATA DO - HAMESHA KHULA</button><p id="lockMsg" style="color:red"></p></div></div>
+<header>ASLAM MACHINE<small>PURI DUKAAN - PARCHI - KHATA - STOCK - BUILTY - AI DOST</small></header>
+<div class="langbar"><b>ZUBAN CHUNO:</b><div class="row"><button id="btnUrdu" class="on" onclick="setLang('urdu')">URDU - اردو</button><button id="btnEng" onclick="setLang('eng')">ENGLISH</button><button id="btnBoth" onclick="setLang('both')">DONO</button></div><p id="langShow">Zuban: URDU</p><button class="b" onclick="testVoice()">AWAAZ TEST KARO - PERFECT AWAAZ</button></div>
+<nav>
+<button onclick="show('cust')">CUSTOMER</button><button onclick="show('repair')">REPAIRING PARCHI</button>
+<button onclick="show('khata')">KHATA / UDHAR</button><button onclick="show('roz')">ROZNAAMCHA</button>
+<button onclick="show('stock')">STOCK</button><button onclick="show('builty')">BUILTY</button>
+<button onclick="show('kharid')">KHARIDARI</button><button onclick="show('nayi')">NAYI MACHINE</button>
+<button onclick="show('ai')">AI DOST</button><button onclick="show('set')">SETTING / BACKUP</button>
+</nav>
+<div style="padding:8px"><input id="searchAll" placeholder="YAHAN LIKHO - Token / Naam / Machine / Gaon / Tareekh" oninput="searchAll()"></div>
+<div id="searchRes" class="list"></div>
+<div id="sec-cust" class="card"><h2>NAYA CUSTOMER</h2><label>Token: <b id="nextTokShow"></b></label>
+<input id="cName" placeholder="Naam ENGLISH - Ahmed"><input id="cNameUrdu" class="urdu-only" placeholder="نام اردو میں - احمد" dir="rtl"><input id="cPhone" placeholder="Phone - Lazmi - 03001234567"><input id="cGaon" placeholder="Gaon / Shehar"><input id="cMachine" placeholder="Machine Ka Naam"><button class="b" onclick="saveCust()">SAVE CUSTOMER</button><div id="custList" class="list"></div></div>
+<div id="sec-repair" class="card hidden"><h2>REPAIRING PARCHI</h2>
+<input id="rToken" placeholder="Token - Khud Ayega">
+<input id="rName" placeholder="Naam ENGLISH - Ahmed"><input id="rNameUrdu" class="urdu-only" placeholder="نام اردو میں - احمد" dir="rtl">
+<input id="rPhone" placeholder="Phone - Lazmi"><input id="rGaon" placeholder="Gaon"><input id="rMachine" placeholder="Machine">
+<div id="parts"></div><button onclick="addPart()">+ ADD PART</button>
+<input id="rMaz" type="number" placeholder="Mazdoori - 1000" oninput="calcR()"><input id="rAdv" type="number" placeholder="Advance" oninput="calcR()">
+<h3>Total: <span id="rTotal">0</span> | Advance: <span id="rAdvS">0</span> | Baqi: <span id="rBaqi">0</span></h3>
+<input id="rWar" placeholder="Warranty - 6 Mahine / 1 Saal">
+<button onclick="takePhoto('repair')">PHOTO LO</button><img id="repairImg" style="max-width:100%">
+<button class="b" onclick="saveRepair()">SAVE + PARCHI</button><button onclick="whatsappRepair()">WHATSAPP KARO</button><button onclick="window.print()">PRINT KARO</button><button onclick="machineReady()">MACHINE READY HAI</button>
+<div id="repairList" class="list"></div></div>
+<div id="sec-khata" class="card hidden"><h2>KHATA - UDHAR WALON KI LIST</h2>
+<input id="kName" placeholder="Naam ENGLISH - Ahmed"><input id="kNameUrdu" class="urdu-only" placeholder="نام اردو میں - احمد" dir="rtl"><input id="kAmt" type="number" placeholder="Raqam"><button onclick="khataAdd('Udhar')">Udhar Do</button><button onclick="khataAdd('Jama')">Jama Karo</button><div id="khataList" class="list"></div><h3 id="khataTotal"></h3></div>
+<div id="sec-roz" class="card hidden"><h2>ROZNAAMCHA</h2><input type="date" id="rozDate" onchange="renderRoz()"><button class="b" onclick="showRozToday()">AAJ KA HISAB</button><div id="rozList" class="list"></div><h3 id="rozTotal"></h3></div>
+<div id="sec-stock" class="card hidden"><h2>STOCK</h2><input id="sSearch" placeholder="Stock Me Dhundho" oninput="renderStock()"><input id="sName" placeholder="Cheez ENGLISH - Needle"><input id="sNameUrdu" class="urdu-only" placeholder="چیز اردو میں - سوئی" dir="rtl"><input id="sTotal" type="number" placeholder="Total - 100"><input id="sBuy" type="number" placeholder="Kharid Rate - 300"><input id="sSell" type="number" placeholder="Bech Rate - 500"><button class="b" onclick="saveStock()">STOCK ADD</button><div id="stockList" class="list"></div></div>
+<div id="sec-builty" class="card hidden"><h2>BUILTY</h2><input id="bNum" placeholder="Builty Number"><input id="bName" placeholder="Naam ENGLISH"><input id="bNameUrdu" class="urdu-only" placeholder="نام اردو میں" dir="rtl"><input id="bCity" placeholder="Shehar"><input id="bAmt" type="number" placeholder="Kiraya"><button onclick="takePhoto('builty')">BUILTY KI PHOTO LO</button><img id="builtyImg" style="max-width:100%"><button class="b" onclick="saveBuilty()">SAVE BUILTY</button><div id="builtyList" class="list"></div></div>
+<div id="sec-kharid" class="card hidden"><h2>KHARIDARI</h2><input id="khDukaan" placeholder="Dukaan ENGLISH"><input id="khDukaanUrdu" class="urdu-only" placeholder="دکان اردو میں" dir="rtl"><input id="khCheez" placeholder="Kya Kharida - Needle"><input id="khQty" type="number" placeholder="Tadad - 100"><input id="khPrice" type="number" placeholder="Total - 5000"><button onclick="takePhoto('kharid')">BILL KI PHOTO</button><img id="kharidImg" style="max-width:100%"><button class="b" onclick="saveKharid()">SAVE KHARIDARI</button><div id="kharidList" class="list"></div></div>
+<div id="sec-nayi" class="card hidden"><h2>NAYI MACHINE</h2><input id="nName" placeholder="Naam ENGLISH"><input id="nNameUrdu" class="urdu-only" placeholder="نام اردو میں" dir="rtl"><input id="nGaon" placeholder="Gaon / Shehar"><input id="nMachine" placeholder="Machine"><input id="nParts" type="number" placeholder="Parts - 8000"><input id="nBechi" type="number" placeholder="Bechi - 15000"><input id="nWar" placeholder="Guarantee - 6 Mahine"><button class="b" onclick="saveNayi()">SAVE NAYI MACHINE</button><div id="nayiList" class="list"></div></div>
+<div id="sec-ai" class="card hidden"><h2>AI DOST</h2><input id="aiQ" placeholder="Ahmed ki parchi banao Belt 500 Mazdoori 1000 Phone 03001234567"><div class="row"><button onclick="startMic()">LAMBA BOLO</button><button class="b" onclick="aiLongTalk()">AI KO BHEJO</button></div><div id="aiAns" class="msg ai">AI Yahan Bol Ke Batayega</div><div id="aiChat"></div></div>
+<div id="sec-set" class="card hidden"><h2>SETTING - COLOR / BACKUP / LOCK</h2>
+<label>Zuban</label><select id="langSel" onchange="setLang(this.value)"><option value="urdu">URDU</option><option value="eng">ENGLISH</option><option value="both">DONO</option></select>
+<label>Likhai Ka Color</label><select id="txC" onchange="applyColor()"><option value="#000">Kala</option><option value="#fff">Safed</option><option value="#00f">Neela</option></select>
+<label>Background</label><select id="bgC" onchange="applyColor()"><option value="#fff8dc">Halka Peela</option><option value="#ffe600">Gehera Peela</option><option value="#fff">Safed</option><option value="#000">Kala</option></select>
+<label>PIN Badlo</label><input id="newPin" placeholder="Naya PIN"><button onclick="savePin()">PIN SAVE</button><button onclick="noLock()">LOCK HATA DO</button>
+<button onclick="exportData()">BACKUP DOWNLOAD</button><input type="file" onchange="importData(event)"></div>
+<script>
+let LANG=localStorage.getItem('ASLAM_LANG')||'urdu';
+let DB=JSON.parse(localStorage.getItem('ASLAM_V2')||'{"cust":[],"repair":[],"khata":[],"roz":[],"stock":[],"builty":[],"kharid":[],"nayi":[]}');
+function save(){localStorage.setItem('ASLAM_V2',JSON.stringify(DB));renderAll();}
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function nextTok(){let m=0;for(let i=0;i<DB.repair.length;i++){if(DB.repair[i].token>m){m=DB.repair[i].token;}}return m+1;}
+function show(s){let all=document.querySelectorAll('[id^="sec-"]');for(let i=0;i<all.length;i++){all[i].classList.add('hidden');}let el=document.getElementById('sec-'+s);if(el){el.classList.remove('hidden');}}
+function setLang(l){LANG=l;localStorage.setItem('ASLAM_LANG',l);document.getElementById('langShow').innerText='Zuban: '+(l=='urdu'?'URDU':l=='eng'?'ENGLISH':'DONO');document.getElementById('btnUrdu').className=l=='urdu'?'on':'';document.getElementById('btnEng').className=l=='eng'?'on':'';document.getElementById('btnBoth').className=l=='both'?'on':'';let sel=document.getElementById('langSel');if(sel){sel.value=l;}renderAll();}
+function dispName(r){if(LANG=='urdu'){return r.nameUrdu||r.name;}if(LANG=='eng'){return r.name;}return (r.nameUrdu||'')+' / '+r.name;}
+function speak(t){try{speechSynthesis.cancel();let parts=t.split('.');let idx=0;function sayNext(){if(idx>=parts.length){return;}let txt=parts[idx].trim();idx++;if(!txt){sayNext();return;}let u=new SpeechSynthesisUtterance(txt);u.lang=LANG=='eng'?'en-US':'ur-PK';u.rate=0.85;u.pitch=1.1;u.volume=1;let vs=speechSynthesis.getVoices();if(vs&&vs.length>0){let best=vs[0];for(let i=0;i<vs.length;i++){if(LANG=='eng'&&vs[i].lang.indexOf('en')>-1&&vs[i].name.indexOf('Google')>-1){best=vs[i];break;}if(LANG!='eng'&&(vs[i].lang.indexOf('ur')>-1||vs[i].lang.indexOf('hi')>-1)){best=vs[i];break;}}u.voice=best;}u.onend=function(){setTimeout(sayNext,120);};speechSynthesis.speak(u);}sayNext();}catch(e){}}
+function testVoice(){speak('Assalam o Alaikum. Aslam Machine kaam kar rahi hai. Awaz bilkul saaf aur narm aa rahi hai. Token ek. Ahmed. Baqi teen hazaar.');}
+function unlock(){let p=document.getElementById('pin').value;let saved=localStorage.getItem('ASLAM_PIN')||'1234';if(p==saved||p=='1234'){document.getElementById('lock').style.display='none';}else{document.getElementById('lockMsg').innerText='Ghalat PIN. 1234 likho. Ya neeche wala button dabao.';}}
+function resetLock(){localStorage.setItem('ASLAM_PIN','1234');document.getElementById('lock').style.display='none';alert('Lock Khul Gaya. PIN 1234 ho gaya.');}
+function noLock(){localStorage.setItem('ASLAM_NOLOCK','1');document.getElementById('lock').style.display='none';alert('Lock Hata Diya. Ab hamesha khula rahega.');}
+function savePin(){let v=document.getElementById('newPin').value;if(v){localStorage.setItem('ASLAM_PIN',v);alert('PIN Save Ho Gaya');}}
+function startMic(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('Mic Chrome me kholo');return;}let r=new R();r.lang=LANG=='eng'?'en-US':'ur-PK';r.onresult=function(e){let q=document.getElementById('aiQ');q.value=e.results[0][0].transcript;q.style.fontSize='24px';q.style.border='3px solid green';q.focus();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});aiLongTalk();};r.start();}
+function applyColor(){let tx=document.getElementById('txC').value;let bg=document.getElementById('bgC').value;document.body.style.background=bg;document.body.style.color=tx;}
+function saveCust(){let n=document.getElementById('cName').value.trim();let nu=document.getElementById('cNameUrdu').value.trim();let p=document.getElementById('cPhone').value.trim();if(!n){alert('Naam + Phone Lazmi Hai');return;}DB.cust.push({name:n,nameUrdu:nu||n,phone:p,gaon:document.getElementById('cGaon').value,machine:document.getElementById('cMachine').value,date:todayStr(),lang:LANG});save();speak(n+'. Ka khata ban gaya.');}
+function addPart(){let d=document.createElement('div');d.className='row';d.innerHTML='<input class="pName" placeholder="Part Ka Naam"><input class="pPrice" type="number" placeholder="Kimat" oninput="calcR()"><button onclick="this.parentElement.remove();calcR()">X</button>';document.getElementById('parts').appendChild(d);}
+function calcR(){let tot=0;let arr=document.querySelectorAll('.pPrice');for(let i=0;i<arr.length;i++){tot+=Number(arr[i].value)||0;}let mz=Number(document.getElementById('rMaz').value)||0;let adv=Number(document.getElementById('rAdv').value)||0;let f=tot+mz;document.getElementById('rTotal').innerText=f;document.getElementById('rAdvS').innerText=adv;document.getElementById('rBaqi').innerText=f-adv;return {tot:tot,mz:mz,adv:adv,f:f};}
+function saveRepair(){let n=document.getElementById('rName').value.trim();let nu=document.getElementById('rNameUrdu').value.trim();let p=document.getElementById('rPhone').value.trim();if(!n){alert('Naam + Phone Lazmi Hai');return;}let parts=[];let rows=document.querySelectorAll('#parts .row');for(let i=0;i<rows.length;i++){let nm=rows[i].querySelector('.pName').value;let pr=Number(rows[i].querySelector('.pPrice').value)||0;if(nm){parts.push({name:nm,price:pr});}}let c=calcR();let tok=nextTok();DB.repair.push({token:tok,name:n,nameUrdu:nu||n,phone:p,gaon:document.getElementById('rGaon').value,machine:document.getElementById('rMachine').value,parts:parts,total:c.f,advance:c.adv,baqi:c.f-c.adv,warranty:document.getElementById('rWar').value,date:todayStr(),status:'READY NAHI',photo:document.getElementById('repairImg').src||'',lang:LANG});DB.roz.push({date:todayStr(),type:'Repairing',detail:n+' Token '+tok,amount:c.f});save();speak('Parchi ban gayi. Token '+tok+'. '+n+'. Baqi '+(c.f-c.adv)+'.');alert('Parchi Ban Gayi Token '+tok);}
+function delRepair(i){if(confirm('Parchi Delete Karni Hai?')){DB.repair.splice(i,1);save();}}
+function goneRepair(i){DB.repair[i].status='MACHINE CHALI GAYI - '+todayStr();save();}
+function machineReady(){let t=document.getElementById('rToken').value;let r=null;for(let i=0;i<DB.repair.length;i++){if(String(DB.repair[i].token)==String(t)){r=DB.repair[i];}}if(r){r.status='READY';save();speak('Machine ready hai. '+r.name+'. Ko bulao.');}}
+function whatsappRepair(){let t=document.getElementById('rToken').value||nextTok()-1;let r=null;for(let i=0;i<DB.repair.length;i++){if(String(DB.repair[i].token)==String(t)){r=DB.repair[i];}}if(!r){r=DB.repair[DB.repair.length-1];}if(!r){return;}let msg='ASLAM MACHINE Token '+r.token+' '+r.name+' Total '+r.total+' Baqi '+r.baqi;window.open('https://wa.me/92'+r.phone.replace(/^0/,'')+'?text='+encodeURIComponent(msg));}
+function khataAdd(type){let n=document.getElementById('kName').value;let nu=document.getElementById('kNameUrdu').value;let a=Number(document.getElementById('kAmt').value)||0;if(!n){return;}DB.khata.push({name:n,nameUrdu:nu||n,date:todayStr(),type:type,detail:type,amount:a,lang:LANG});save();speak(n+'. '+type+'. '+a+'.');}
+function renderRoz(){let d=document.getElementById('rozDate').value||todayStr();let l=[];for(let i=0;i<DB.roz.length;i++){if(DB.roz[i].date==d){l.push(DB.roz[i]);}}let tot=0;for(let i=0;i<l.length;i++){tot+=l[i].amount;}let html='';for(let i=0;i<l.length;i++){html+='<div class="item">'+l[i].date+' - '+l[i].type+' - '+l[i].detail+' - '+l[i].amount+'</div>';}document.getElementById('rozList').innerHTML=html;document.getElementById('rozTotal').innerText='Total: '+tot;}
+function showRozToday(){document.getElementById('rozDate').value=todayStr();renderRoz();}
+function saveStock(){let n=document.getElementById('sName').value;let nu=document.getElementById('sNameUrdu').value;if(!n){return;}let ex=null;for(let i=0;i<DB.stock.length;i++){if(DB.stock[i].name.toLowerCase()==n.toLowerCase()){ex=DB.stock[i];}}let tot=Number(document.getElementById('sTotal').value)||0;if(ex){ex.total+=tot;ex.left+=tot;}else{DB.stock.push({name:n,nameUrdu:nu||n,total:tot,used:0,left:tot,buy:Number(document.getElementById('sBuy').value)||0,sell:Number(document.getElementById('sSell').value)||0,date:todayStr(),lang:LANG});}save();speak(n+'. Stock me add ho gaya.');}
+function saveBuilty(){let n=document.getElementById('bName').value;let nu=document.getElementById('bNameUrdu').value;DB.builty.push({num:document.getElementById('bNum').value,name:n,nameUrdu:nu||n,city:document.getElementById('bCity').value,amount:Number(document.getElementById('bAmt').value)||0,date:todayStr(),photo:document.getElementById('builtyImg').src||'',lang:LANG});save();speak(n+'. Ki builty ban gayi.');}
+function saveKharid(){let ch=document.getElementById('khCheez').value;let du=document.getElementById('khDukaan').value;let duU=document.getElementById('khDukaanUrdu').value;let q=Number(document.getElementById('khQty').value)||0;let pr=Number(document.getElementById('khPrice').value)||0;DB.kharid.push({dukaan:du,dukaanUrdu:duU||du,cheez:ch,qty:q,price:pr,date:todayStr(),photo:document.getElementById('kharidImg').src||'',lang:LANG});let ex=null;for(let i=0;i<DB.stock.length;i++){if(DB.stock[i].name.toLowerCase()==ch.toLowerCase()){ex=DB.stock[i];}}if(ex){ex.total+=q;ex.left+=q;}else{DB.stock.push({name:ch,total:q,used:0,left:q,buy:pr,sell:0,date:todayStr()});}DB.roz.push({date:todayStr(),type:'Kharid',detail:ch,amount:pr});save();speak('Kharidari save ho gayi.');}
+function saveNayi(){let b=Number(document.getElementById('nBechi').value)||0;let pa=Number(document.getElementById('nParts').value)||0;DB.nayi.push({name:document.getElementById('nName').value,nameUrdu:document.getElementById('nNameUrdu').value||document.getElementById('nName').value,gaon:document.getElementById('nGaon').value,machine:document.getElementById('nMachine').value,parts:pa,bechi:b,bachat:b-pa,warranty:document.getElementById('nWar').value,date:todayStr(),lang:LANG});save();speak('Nayi machine bech di.');}
+function takePhoto(which){let inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.capture='camera';inp.onchange=function(e){let r=new FileReader();r.onload=function(ev){document.getElementById(which+'Img').src=ev.target.result;};r.readAsDataURL(e.target.files[0]);};inp.click();}
+function searchAll(){let q=document.getElementById('searchAll').value.toLowerCase();if(!q){document.getElementById('searchRes').innerHTML='';return;}let out='';for(let i=0;i<DB.repair.length;i++){let r=DB.repair[i];if(String(r.token)==q||r.name.toLowerCase().indexOf(q)>-1||(r.nameUrdu||'').indexOf(q)>-1||(r.machine||'').toLowerCase().indexOf(q)>-1||(r.gaon||'').toLowerCase().indexOf(q)>-1||r.date==q){out+='<div class="item">PARCHI Token '+r.token+' '+dispName(r)+' Total '+r.total+' Baqi '+r.baqi+'</div>';}}for(let i=0;i<DB.builty.length;i++){let b=DB.builty[i];if(String(b.num)==q||b.name.toLowerCase().indexOf(q)>-1||(b.city||'').toLowerCase().indexOf(q)>-1||b.date==q){out+='<div class="item">BUILTY '+b.num+' '+dispName(b)+' '+b.city+' '+b.amount+'</div>';}}for(let i=0;i<DB.cust.length;i++){let c=DB.cust[i];if(c.name.toLowerCase().indexOf(q)>-1||c.phone==q){out+='<div class="item">CUSTOMER '+dispName(c)+' '+c.phone+'</div>';}}document.getElementById('searchRes').innerHTML=out||'Nahi Mila';if(out){speak('Mil gaya.');}}
+function exportData(){let txt=JSON.stringify(DB);let b=new Blob([txt],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='aslam-backup.json';a.click();}
+function importData(e){let r=new FileReader();r.onload=function(ev){DB=JSON.parse(ev.target.result);save();};r.readAsText(e.target.files[0]);}
+function renderAll(){
+document.getElementById('nextTokShow').innerText=nextTok();document.getElementById('rToken').value=nextTok();
+let ch='';for(let i=0;i<DB.cust.length;i++){let c=DB.cust[i];ch+='<div class="item">'+dispName(c)+' - '+c.phone+' <button onclick="DB.cust.splice('+i+',1);save()">DELETE</button></div>';}document.getElementById('custList').innerHTML=ch;
+let rh='';for(let i=0;i<DB.repair.length;i++){let r=DB.repair[i];rh+='<div class="item">Token '+r.token+' - '+dispName(r)+' - Total '+r.total+' - Baqi '+r.baqi+' - '+(r.status||'')+' <button onclick="delRepair('+i+')">DELETE PARCHI</button> <button onclick="goneRepair('+i+')">MACHINE CHALI GAYI</button></div>';}document.getElementById('repairList').innerHTML=rh;
+let udh=0;let jm=0;for(let i=0;i<DB.khata.length;i++){if(DB.khata[i].type=='Udhar'){udh+=DB.khata[i].amount;}else{jm+=DB.khata[i].amount;}}
+let kh='';for(let i=0;i<DB.khata.length;i++){let x=DB.khata[i];kh+='<div class="item">'+x.date+' - '+dispName(x)+' - '+x.type+' - '+x.amount+'</div>';}document.getElementById('khataList').innerHTML=kh;
+document.getElementById('khataTotal').innerText='Udhar: '+udh+' - Jama: '+jm+' - Baqi: '+(udh-jm);
+let sh='';for(let i=0;i<DB.stock.length;i++){let s=DB.stock[i];sh+='<div class="item">'+dispName(s)+' - Total: '+s.total+' - Use Hua: '+s.used+' - Bacha: '+s.left+' - Ek Ka: '+(s.sell||s.buy)+' <button onclick="DB.stock['+i+'].total++;DB.stock['+i+'].left++;save()">+1 ADD</button> <button onclick="DB.stock['+i+'].used++;DB.stock['+i+'].left--;save()">-1 USE</button> <button onclick="DB.stock.splice('+i+',1);save()">DELETE</button> '+(s.left<10?'<b>KHATAM HO RAHI HAI</b>':'')+'</div>';}document.getElementById('stockList').innerHTML=sh;
+let bh='';for(let i=0;i<DB.builty.length;i++){let b=DB.builty[i];bh+='<div class="item">Builty '+b.num+' - '+dispName(b)+' - '+b.city+' - '+b.amount+' <button onclick="DB.builty.splice('+i+',1);save()">DELETE</button></div>';}document.getElementById('builtyList').innerHTML=bh;
+let khh='';for(let i=0;i<DB.kharid.length;i++){let k=DB.kharid[i];khh+='<div class="item">'+k.date+' - '+k.dukaan+' - '+k.cheez+' - '+k.qty+' - '+k.price+' <button onclick="DB.kharid.splice('+i+',1);save()">DELETE</button></div>';}document.getElementById('kharidList').innerHTML=khh;
+let nh='';for(let i=0;i<DB.nayi.length;i++){let n=DB.nayi[i];nh+='<div class="item">Machine '+(i+1)+' - '+dispName(n)+' - Bechi '+n.bechi+' - Bachat '+n.bachat+' <button onclick="DB.nayi.splice('+i+',1);save()">DELETE</button></div>';}document.getElementById('nayiList').innerHTML=nh;
+renderRoz();}
+function renderStock(){let q=(document.getElementById('sSearch').value||'').toLowerCase();let l=[];for(let i=0;i<DB.stock.length;i++){let s=DB.stock[i];if(!q||s.name.toLowerCase().indexOf(q)>-1||s.date==q){l.push(s);}}let h='';for(let i=0;i<l.length;i++){h+='<div class="item">'+dispName(l[i])+' - Total '+l[i].total+' - Bacha '+l[i].left+'</div>';}document.getElementById('stockList').innerHTML=h;}
+function aiLongTalk(){
+let txt=document.getElementById('aiQ').value;if(!txt){return;}
+let t=txt.toLowerCase().replace(/bnao/g,'banao');
+let chat=document.getElementById('aiChat');
+chat.innerHTML+='<div class="msg me"><b>TUM:</b> '+txt+'</div>';
+let reply='';let today=todayStr();
+if(t.indexOf('urdu me')>-1){setLang('urdu');}
+if(t.indexOf('english me')>-1){setLang('eng');}
+let am=t.match(/(\d+)/);let amt=am?Number(am[0]):0;
+function cap(s){s=(s||'').trim();return s? s.charAt(0).toUpperCase()+s.slice(1):'Ahmed';}
+function findCust(nm){for(let i=0;i<DB.cust.length;i++){if(DB.cust[i].name.toLowerCase()==nm.toLowerCase()) return DB.cust[i];}for(let i=0;i<DB.repair.length;i++){if(DB.repair[i].name.toLowerCase()==nm.toLowerCase()) return DB.repair[i];}return null;}
+if(t.indexOf('delete')>-1){
+  let idx=-1;for(let i=0;i<DB.repair.length;i++){if(DB.repair[i].token==amt){idx=i;}}
+  if(idx>=0){DB.repair.splice(idx,1);save();reply='Ho gaya. Parchi delete ho gayi.';}else{reply='Parchi nahi mili.';}
+  show('repair');
+}
+else if(t.indexOf('hisab')>-1){
+  let u=0;let j=0;for(let i=0;i<DB.khata.length;i++){if(DB.khata[i].type=='Udhar'){u+=DB.khata[i].amount;}else{j+=DB.khata[i].amount;}}
+  reply='Hisab. Udhar '+u+'. Jama '+j+'. Baqi '+(u-j)+'.';show('khata');
+}
+else if(t.indexOf('token')>-1){
+  let r=null;for(let i=0;i<DB.repair.length;i++){if(DB.repair[i].token==amt){r=DB.repair[i];}}
+  reply=r?'Mil gaya. Token '+r.token+'. '+r.name+'. Baqi '+r.baqi+'.':'Token nahi mila.';show('repair');
+}
+else if(t.indexOf('roz')>-1||t.indexOf('aaj')>-1){
+  let tot=0;for(let i=0;i<DB.roz.length;i++){if(DB.roz[i].date==today){tot+=DB.roz[i].amount;}}
+  reply='Aaj ka hisab. Total '+tot+'.';show('roz');
+}
+else if(t.indexOf('khata')>-1||t.indexOf('udhar')>-1||t.indexOf('jama')>-1){
+  let nmRaw=t.split('ka khata')[0].split('ki')[0].split('ka')[0].replace('khata','').replace('udhar','').replace('jama','').trim();
+  let nm=cap(nmRaw||'Ahmed');
+  let old=findCust(nm);
+  let ph=(t.match(/03\d{9}/)||[old?old.phone:'03001234567'])[0];
+  document.getElementById('kName').value=nm;document.getElementById('kNameUrdu').value=nm;document.getElementById('kAmt').value=amt||500;
+  khataAdd(t.indexOf('jama')>-1?'Jama':'Udhar');
+  reply='Ho gaya. '+nm+' ka khata likh diya. '+amt+'.';show('khata');
+}
+else if(t.indexOf('customer')>-1||t.indexOf('naya')>-1){
+  let nmRaw=t.split('ki')[0].split('ka')[0].replace('customer','').replace('naya','').trim();
+  let nm=cap(nmRaw||'Ahmed');
+  let ph=(t.match(/03\d{9}/)||['03001234567'])[0];
+  document.getElementById('cName').value=nm;document.getElementById('cNameUrdu').value=nm;document.getElementById('cPhone').value=ph;document.getElementById('cGaon').value='Lahore';
+  saveCust();reply='Ho gaya. '+nm+' ka customer ban gaya.';show('cust');
+}
+else if(t.indexOf('stock')>-1){
+  let partM=t.match(/(belt|needle|sui|motor|switch|bearing|blade|patti)[\s]*(\d+)/);
+  let nm2=partM?cap(partM[1]):'Belt';let pr=partM?Number(partM[2]):500;
+  document.getElementById('sName').value=nm2;document.getElementById('sTotal').value=10;document.getElementById('sBuy').value=pr;document.getElementById('sSell').value=pr+100;
+  saveStock();reply='Ho gaya. Stock me '+nm2+' add ho gaya.';show('stock');
+}
+else if(t.indexOf('parchi')>-1&&(t.indexOf('banao')>-1||t.indexOf('banado')>-1)){
+  let phM=t.match(/03\d{9}/);
+  let nmRaw=t.split('ki parchi')[0].split('ka parchi')[0].replace('parchi','').replace('banao','').trim();
+  let nm=cap(nmRaw||'Ahmed');
+  let old=findCust(nm);
+  let ph=phM?phM[0]:(old?old.phone:'03001234567');
+  if(!phM&&!old){reply='Phone lazmi hai. Dobara bolo - '+nm+' ki parchi banao Phone 03001234567';}
+  else{
+    let mazM=t.match(/mazdoori\s*(\d+)/);let maz=mazM?Number(mazM[1]):1000;
+    let beltM=t.match(/belt\s*(\d+)/);let needleM=t.match(/needle\s*(\d+)/);let motorM=t.match(/motor\s*(\d+)/);
+    let partName='Belt';let partPrice=beltM?Number(beltM[1]):(needleM?Number(needleM[1]):(motorM?Number(motorM[1]):500));
+    if(needleM) partName='Needle'; if(motorM) partName='Motor';
+    let advM=t.match(/advance\s*(\d+)/);let adv=advM?Number(advM[1]):0;
+    show('repair');
+    document.getElementById('parts').innerHTML='';
+    document.getElementById('rName').value=nm;document.getElementById('rNameUrdu').value=nm;
+    document.getElementById('rPhone').value=ph;document.getElementById('rGaon').value=old?old.gaon||'Lahore':'Lahore';document.getElementById('rMachine').value=old?old.machine||'Machine':'Machine';
+    document.getElementById('rMaz').value=maz;document.getElementById('rAdv').value=adv;document.getElementById('rWar').value='6 Mahine';
+    addPart();
+    let rows=document.querySelectorAll('#parts .row');
+    if(rows.length>0){rows[0].querySelector('.pName').value=partName;rows[0].querySelector('.pPrice').value=partPrice;}
+    calcR();saveRepair();
+    reply='Ho gaya. Parchi ban gayi. '+nm+'. Total '+(partPrice+maz)+'. Baqi '+(partPrice+maz-adv)+'.';
+  }
+  show('repair');
+}
+else{reply='Bolo dost. Parchi banao. Hisab batao. Token dhundho. Aaj ka hisab batao. Delete karo. Khata likho.';}
+chat.innerHTML+='<div class="msg ai"><b>AI DOST:</b> '+reply+'</div>';document.getElementById('aiAns').innerText=reply;speak(reply);document.getElementById('aiQ').value='';
+}
+addPart();renderAll();setLang(LANG);show('cust');
+if(localStorage.getItem('ASLAM_NOLOCK')=='1'){document.getElementById('lock').style.display='none';}
+let welcomeAwazChali=false;
+document.addEventListener('click',function(){
+  if(welcomeAwazChali) return;
+  welcomeAwazChali=true;
+  let u=new SpeechSynthesisUtterance('Aslam Machine me khush aamdeed');
+  u.lang='ur-PK';
+  u.rate=0.9;
+  speechSynthesis.speak(u);
+});
+function mobileAwazLagao(){
+  if (!window.FreeApp || window.speechSynthesis) return;
+  window.SpeechSynthesisUtterance = function(text){
+    this.text = text;
+    this.lang = 'ur-PK';
+    this.rate = 0.9;
+  };
+  window.speechSynthesis = {
+    speak: function(u){
+      FreeApp.speak(u.text, u.lang || 'ur-PK');
+    },
+    cancel: function(){
+      if (FreeApp.stopSpeaking) FreeApp.stopSpeaking();
+    }
+  };
+}
+mobileAwazLagao();
+window.addEventListener('freeappready', mobileAwazLagao);
+</script>
+<style>
+.blurRec{filter:blur(9px);pointer-events:none}
+.parchiBox{background:linear-gradient(135deg,#fff7a8,#c6e0ff,#ffc6e0);border:5px solid #000;border-radius:18px;padding:16px;margin:12px;font-size:19px;line-height:1.5}
+.parchiBox img{max-width:48%;border:3px solid #000;border-radius:12px}
+#printArea{display:none}
+@media print{body>*{display:none!important}#printArea{display:block!important}}
+</style>
+<div class="card" id="extraCard">
+<h2>RECORD DHUNDHO - PRINT - DELETE</h2>
+<p id="date19" style="font-size:22px"></p>
+<button class="b" onclick="specialCode()">SPECIAL CODE LAGAO - RECORD KHOLO</button>
+<button onclick="lockRecord()">RECORD DHUNDLA KARO</button>
+<input id="q19" placeholder="Naam / Phone / Token likho" oninput="find19()">
+<div id="res19"></div>
+<h3>Machine Dete Waqt</h3>
+<input id="recvName" placeholder="Lene Wale Ka Naam">
+<input id="recvPhone" placeholder="Lene Wale Ka Phone">
+<select id="status19">
+<option>AAYI HAI</option><option>REPAIR HO RAHI HAI</option>
+<option>TAYYAR HAI</option><option>DE DI GAYI</option>
+</select>
+<button onclick="takePhoto('deliver')">DETE WAQT KI TASVIR LO</button>
+<img id="deliverImg" style="max-width:100%">
+</div>
+<div id="printArea"></div>
+<script>
+let SPECIAL_OK=false;
+['cust','repair','khata','roz','stock','builty','kharid','nayi']
+.forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[];});
+todayStr=function(){let d=new Date();
+return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')
++'-'+String(d.getDate()).padStart(2,'0');};
+nextTok=function(){let m=Number(localStorage.getItem('ASLAM_TOKEN'))||0;
+DB.repair.forEach(function(r){if(r.token>m)m=r.token;});
+localStorage.setItem('ASLAM_TOKEN',m);return m+1;};
+let oldSave19=save;
+save=function(){try{oldSave19();}
+catch(e){alert('Mobile ki jagah bhar gayi hai. BACKUP DOWNLOAD karo.');}};
+unlock=function(){let p=document.getElementById('pin').value;
+let saved=localStorage.getItem('ASLAM_PIN')||'1234';
+if(p===saved){document.getElementById('lock').style.display='none';}
+else{document.getElementById('lockMsg').innerText='Ghalat PIN';}};
+document.querySelectorAll('#lock button').forEach(function(b){
+if(b.innerText.indexOf('BHOOL')>-1||b.innerText.indexOf('HATA')>-1)
+b.style.display='none';});
+function lockRecord(){SPECIAL_OK=false;
+document.querySelectorAll('.card,.list,#searchRes,#res19').forEach(function(e){
+if(e.id!=='extraCard')e.classList.add('blurRec')});}
+function specialCode(){let c=prompt('Special Code Likho');
+let saved=localStorage.getItem('ASLAM_SPECIAL')||'5678';
+if(c===saved){SPECIAL_OK=true;
+document.querySelectorAll('.blurRec').forEach(function(e){e.classList.remove('blurRec')});
+alert('Record Khul Gaya');}
+else{lockRecord();alert('Ghalat Special Code');}}
+function esc19(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function img19(src){return src&&src.indexOf('data:')===0?src:'';}function parchiHTML(r){
+let parts=(r.parts||[]).map(function(p){return esc19(p.name)+' - '+p.price}).join('<br>');
+return '<div class="parchiBox"><h1 style="background:#000;color:#ffe600;text-align:center">ASLAM MACHINE</h1>'
++'<h2>Token: '+r.token+' | Tareekh: '+esc19(r.date)+'</h2>'
++'<p>Naam: '+esc19(r.name)+' '+esc19(r.nameUrdu)+'<br>Phone: '+esc19(r.phone)
++'<br>Gaon: '+esc19(r.gaon)+'<br>Machine: '+esc19(r.machine)+'</p>'
++'<p>'+parts+'<br>Total: '+r.total+'<br>Advance: '+r.advance
++'<br><b>Baqi: '+r.baqi+'</b><br>Warranty: '+esc19(r.warranty)+'</p>'
++'<p>Halat: <b>'+esc19(r.status||'AAYI HAI')+'</b><br>Lene Wala: '
++esc19(r.recvName)+' '+esc19(r.recvPhone)+'<br>Di Gayi Tareekh: '+esc19(r.deliverDate)+'</p>'
++(img19(r.photo)?'<img src="'+r.photo+'">':'')
++(img19(r.deliverPhoto)?'<img src="'+r.deliverPhoto+'">':'')+'</div>';}
+function print19(i){let r=DB.repair[i];if(!r)return;
+document.getElementById('printArea').innerHTML=parchiHTML(r);window.print();}
+function printAny19(type,i){let x=DB[type][i];if(!x)return;
+document.getElementById('printArea').innerHTML=
+'<div class="parchiBox"><h1 style="background:#000;color:#ffe600;text-align:center">ASLAM MACHINE</h1><h2>'
++type.toUpperCase()+' | Tareekh: '+esc19(x.date)+'</h2><p>'
++esc19(x.name||x.cheez||x.dukaan||x.detail||'')+' '+esc19(x.nameUrdu||'')
++'<br>'+esc19(x.phone||x.city||x.gaon||'')+'<br>'+esc19(x.machine||x.type||'')
++'<br>'+esc19(x.amount||x.price||x.bechi||x.total||'')+'</p>'
++(img19(x.photo)?'<img src="'+x.photo+'">':'')+'</div>';window.print();}
+function share19(i){let r=DB.repair[i];
+let m='ASLAM MACHINE Token '+r.token+' Tareekh '+r.date+' Naam '+r.name
++' Total '+r.total+' Baqi '+r.baqi+' Halat '+(r.status||'AAYI HAI');
+window.open('https://wa.me/92'+String(r.phone).replace(/^0/,'')+'?text='+encodeURIComponent(m));}
+function status19(i,st){let r=DB.repair[i];r.status=st;
+if(st==='DE DI GAYI'){r.deliverDate=todayStr();
+r.recvName=document.getElementById('recvName').value||r.recvName||'';
+r.recvPhone=document.getElementById('recvPhone').value||r.recvPhone||'';
+r.deliverPhoto=img19(document.getElementById('deliverImg').src)||r.deliverPhoto||'';}
+save();find19();}
+function del19(type,i){if(confirm('Pakka Delete Karna Hai?')){
+DB[type].splice(i,1);save();find19();}}
+function find19(){let q=(document.getElementById('q19').value||'').toLowerCase();let h='';
+DB.repair.forEach(function(r,i){
+let s=(r.token+' '+(r.name||'')+' '+(r.nameUrdu||'')+' '+(r.phone||'')+' '
++(r.machine||'')+' '+(r.recvName||'')+' '+(r.recvPhone||'')+' '+(r.date||'')).toLowerCase();
+if(!q||s.indexOf(q)>-1){h+=parchiHTML(r)
++'<button onclick="print19('+i+')">DOBARA PRINT</button> '
++'<button onclick="share19('+i+')">WHATSAPP SHARE</button> '
++'<button onclick="status19('+i+',\'REPAIR HO RAHI HAI\')">REPAIR HO RAHI HAI</button> '
++'<button onclick="status19('+i+',\'TAYYAR HAI\')">TAYYAR HAI</button> '
++'<button onclick="status19('+i+',\'DE DI GAYI\')">MACHINE DE DI GAYI</button> '
++'<button onclick="del19(\'repair\','+i+')">DELETE PARCHI</button>';}});
+['cust','khata','roz','stock','builty','kharid','nayi'].forEach(function(type){
+(DB[type]||[]).forEach(function(x,i){let s=JSON.stringify(x).toLowerCase();
+if(q&&s.indexOf(q)>-1){h+='<div class="parchiBox">'+type.toUpperCase()+' - '
++esc19(x.date)+' - '+esc19(x.name||x.cheez||x.dukaan||x.detail||'')+' '
++esc19(x.phone||'')+(img19(x.photo)?'<br><img src="'+x.photo+'">':'')
++'<br><button onclick="printAny19(\''+type+'\','+i+')">PRINT</button> '
++'<button onclick="del19(\''+type+'\','+i+')">DELETE</button></div>';}});});
+document.getElementById('res19').innerHTML=h||'Nahi Mila';
+document.getElementById('date19').innerText=
+'Aaj Ki Tareekh: '+todayStr()+' | Agla Token: '+nextTok();
+if(!SPECIAL_OK)lockRecord();}
+let oldSaveRepair19=saveRepair;
+saveRepair=function(){
+let tok=nextTok();
+document.getElementById('rToken').value=tok;
+let before=DB.repair.length;oldSaveRepair19();
+if(DB.repair.length>before){let r=DB.repair[DB.repair.length-1];
+r.token=tok;r.date=todayStr();r.photo=img19(r.photo);
+r.status=document.getElementById('status19').value;
+r.recvName=document.getElementById('recvName').value;
+r.recvPhone=document.getElementById('recvPhone').value;
+r.deliverPhoto=img19(document.getElementById('deliverImg').src);
+if(r.status==='DE DI GAYI')r.deliverDate=todayStr();
+localStorage.setItem('ASLAM_TOKEN',tok);
+save();find19();}};
+takePhoto=function(which){let inp=document.createElement('input');
+inp.type='file';inp.accept='image/*';
+inp.onchange=function(e){let f=e.target.files[0];if(!f)return;
+let img=new Image();img.onload=function(){
+let c=document.createElement('canvas');let sc=Math.min(1,800/img.width);
+c.width=img.width*sc;c.height=img.height*sc;
+c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+document.getElementById(which+'Img').src=c.toDataURL('image/jpeg',0.7);};
+img.src=URL.createObjectURL(f);};inp.click();};
+find19();lockRecord();
+</script>
+<script>
+let ec=document.getElementById('extraCard');
+let nv=document.querySelector('nav');
+nv.parentNode.insertBefore(ec,nv.nextSibling);
+let st19=document.createElement('style');
+st19.innerHTML=
+'.parchiBox{background:linear-gradient(135deg,#fff3a6,#ffd6ec,#bde7ff,#d8ffc6);border:6px double #000;border-radius:22px;box-shadow:0 6px 18px #999;font-family:Georgia,serif}'
++'.parchiBox:before{content:"⚙️ 🧵 ✂️ 🔩 🪡 🧶 ⚙️";display:block;text-align:center;font-size:30px;letter-spacing:8px}'
++'.parchiBox:after{content:"🔩 ✂️ 🧵 ⚙️ 🪡 🔧 🧶";display:block;text-align:center;font-size:30px;letter-spacing:8px}'
++'.parchiBox h1{background:#000!important;color:#ffe600!important;font-family:Impact,sans-serif;letter-spacing:3px;border-radius:14px;padding:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
++'.parchiBox h2{color:#b30000;font-family:Verdana,sans-serif;text-align:center}'
++'.parchiBox p{font-size:20px;font-weight:bold;color:#102a6b}'
++'.parchiBox{-webkit-print-color-adjust:exact;print-color-adjust:exact}';
+document.head.appendChild(st19);
+let qbox=document.getElementById('q19');
+qbox.placeholder='TOKEN NUMBER LIKHO - PARCHI YAHIN SAMNE AYEGI';
+function showRes19(){document.getElementById('res19').style.display=qbox.value?'block':'none';}
+qbox.addEventListener('input',showRes19);showRes19();
+window.scrollTo(0,0);
+</script>
+<script>
+function find19(){
+var q=document.getElementById('q19').value.trim().toLowerCase();
+var box=document.getElementById('res19');box.innerHTML='';
+if(!q){box.style.display='none';return}
+box.style.display='block';
+var d=JSON.parse(localStorage.getItem('aslam_data')||'[]');
+var list=(d.repair||d||[]).filter(function(r){return r&&r.token!==undefined});
+if(/^\d+$/.test(q)){list=list.filter(function(r){return String(r.token)===q})}
+else{list=list.filter(function(r){return JSON.stringify(r).toLowerCase().includes(q)})}
+if(!list.length){box.innerHTML='<div style="padding:15px;font-weight:bold">Parchi nahi mili</div>';return}
+list.forEach(function(r){
+var total=+r.total||+r.amount||0;
+var diya=+r.paid||+r.diya||+r.advance||0;
+var baqi=total-diya;
+box.innerHTML+='<div style="background:#eafff1;border-left:6px solid #ff7a00;border-radius:15px;padding:18px;margin:12px 0;font-size:19px;line-height:1.5;box-shadow:0 2px 8px #ccc">'
++'<div style="font-size:24px;font-weight:bold">🎫 TOKEN: '+r.token+'</div>'
++'<div>👤 <b>'+(r.name||'')+'</b> - 🌾 '+(r.village||r.gaon||'')+'</div>'
++'<div>🔧 '+(r.work||r.kaam||r.detail||'')+' | 💰 Total: '+total+' | ✅ Diya: '+diya+' | ❌ Baqi: <b style="color:red">'+baqi+'</b></div>'
++'<div>📞 '+(r.phone||'')+' | 💬 | 📅 Aayi: '+(r.date||r.aayi||'')+' | Warranty: '+(r.warranty||180)+' Din | Karigar: '+(r.karigar||'')+'</div>'
++'<button onclick="raseed19('+r.token+')" style="width:100%;background:#ff007a;color:white;border:0;border-radius:12px;padding:14px;font-size:19px;font-weight:bold;margin-top:12px">🎫 Raseed + Token Dikhao</button>'
++'</div>';
+});
+}
+function raseed19(t){
+var d=JSON.parse(localStorage.getItem('aslam_data')||'[]');
+var list=(d.repair||d||[]);
+var r=list.find(function(x){return String(x.token)===String(t)});
+if(!r)return;
+var total=+r.total||0,diya=+r.paid||+r.diya||0;
+var w=window.open('','_blank');
+w.document.write('<h2>ASLAM MACHINE</h2><h3>TOKEN: '+r.token+'</h3><p>Naam: '+(r.name||'')+'<br>Gaon: '+(r.village||r.gaon||'')+'<br>Kaam: '+(r.work||r.kaam||'')+'<br>Total: '+total+'<br>Diya: '+diya+'<br>Baqi: '+(total-diya)+'<br>Phone: '+(r.phone||'')+'<br>Aayi: '+(r.date||'')+'</p>');
+w.document.close();w.print();
+}
+</script>
+<script>
+var awazTimer19;
+function find19(){
+var q=document.getElementById('q19').value.trim().toLowerCase();
+var box=document.getElementById('res19');
+if(!q){box.style.display='none';box.innerHTML='';return}
+box.style.display='block';
+var h='',mila=0;
+DB.repair.forEach(function(r,i){
+var s=(r.token+' '+(r.name||'')+' '+(r.nameUrdu||'')+' '+(r.phone||'')+' '+(r.village||'')+' '+(r.work||'')).toLowerCase();
+var ok=/^\d+$/.test(q)?String(r.token)===q:s.includes(q);
+if(!ok)return;
+mila++;
+h+=parchiHTML(r)
++'<button onclick="print19('+i+')" style="width:100%;background:#ff007a;color:#fff;border:0;border-radius:12px;padding:14px;font-size:19px;font-weight:bold;margin:6px 0">🎫 Raseed + Token Dikhao</button>'
++'<button onclick="share19('+i+')" style="width:49%;padding:12px;border-radius:10px;font-weight:bold">WhatsApp Bhejo</button> '
++'<button onclick="status19('+i+')" style="width:49%;padding:12px;border-radius:10px;font-weight:bold">Status Badlo</button>'
++'<button onclick="del19('+i+')" style="width:100%;padding:10px;border-radius:10px;margin-top:6px">🗑 Delete</button>';
+});
+box.innerHTML=mila?h:'<div style="padding:15px;font-weight:bold;font-size:19px">Parchi nahi mili</div>';
+clearTimeout(awazTimer19);
+awazTimer19=setTimeout(function(){speak(mila?'Parchi mil gayi. Token '+q:'Parchi nahi mili')},700);
+}
+</script>
+<script>
+function parchiHTML(r){
+var total=+r.total||0;
+var diya=+r.advance||+r.paid||+r.diya||0;
+var baqi=total-diya;
+return '<div style="background:#eafff1;border-left:6px solid #ff7a00;border-radius:15px;padding:18px;margin:12px 0;font-size:19px;line-height:1.6;box-shadow:0 2px 8px #ccc;color:#000">'
++'<div style="font-size:25px;font-weight:bold">🎫 TOKEN: '+r.token+'</div>'
++'<div>👤 <b>'+(r.name||'')+'</b> - 🌾 '+(r.village||r.gaon||'')+'</div>'
++'<div>🔧 '+(r.work||r.kaam||'')+' | 💰 Total: '+total+' | ✅ Diya: '+diya+' | ❌ Baqi: <b style="color:red">'+baqi+'</b></div>'
++'<div>📞 '+(r.phone||'')+' | 💬 | 📅 Aayi: '+(r.dateIn||r.date||r.aayi||'')+' | Warranty: '+(r.warranty||r.warrantyDays||180)+' Din | Karigar: '+(r.karigar||r.mechanic||'')+'</div>'
++'</div>';
+}
+</script>
+<button id="micBtn" onclick="show('ai');startMic()" style="position:fixed;right:15px;bottom:15px;z-index:999;width:75px;height:75px;border-radius:50%;background:#000;color:#ffe600;font-size:34px;">🎤</button>
+<button id="zubanBtn" onclick="micZubanBadlo()" style="position:fixed;right:100px;bottom:30px;z-index:999;width:60px;height:45px;border-radius:12px;background:#fff;color:#000;font-size:16px;">UR</button>
+
+<script>
+try { welcomeAwazChali = true; } catch(e) {}
+let JAWAB_LANG = (typeof LANG !== 'undefined' && LANG == 'eng') ? 'en-US' : 'ur-PK';
+let MIC_LANG = JAWAB_LANG;
+let sunRahiHai = false, micBandKaro = null, speakTimer = null;
+document.getElementById('zubanBtn').innerText = MIC_LANG == 'ur-PK' ? 'UR' : 'EN';
+try {
+  if (window.speechSynthesis && speechSynthesis.getVoices) {
+    speechSynthesis.getVoices();
+    speechSynthesis.onvoiceschanged = function(){ speechSynthesis.getVoices(); };
+  }
+} catch(e) {}
+
+function micZubanBadlo() {
+  MIC_LANG = MIC_LANG == 'ur-PK' ? 'en-US' : 'ur-PK';
+  document.getElementById('zubanBtn').innerText = MIC_LANG == 'ur-PK' ? 'UR' : 'EN';
+  document.getElementById('aiAns').innerText = MIC_LANG == 'ur-PK' ? 'Ab Urdu sunegi' : 'Now listening in English';
+}
+
+function numberBadlo(s) {
+  s = String(s).replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); });
+  s = s.replace(/ٹوکن/g, 'token');
+  let num = [['ایک','1'],['دو','2'],['تین','3'],['چار','4'],['پانچ','5'],['چھ','6'],['سات','7'],['آٹھ','8'],['نو','9'],['دس','10'],
+             ['گیارہ','11'],['بارہ','12'],['تیرہ','13'],['چودہ','14'],['پندرہ','15'],['سولہ','16'],['سترہ','17'],['اٹھارہ','18'],['انیس','19'],['بیس','20']];
+  num.forEach(function(n){
+    s = s.replace(new RegExp('token\\s+' + n[0] + '(?=\\s|$)', 'g'), 'token ' + n[1]);
+  });
+  return s;
+}
+
+function urduCommandBadlo(s) {
+  let badlo = [
+    ['پرچی','parchi'],['بناؤ','banao'],['بنا دو','banao'],['حساب','hisab'],['بتاؤ','batao'],
+    ['دکھاؤ','dikhao'],['ڈھونڈو','dhundho'],['آج','aaj'],['ڈیلیٹ','delete'],['کھاتہ','khata'],
+    ['لکھو','likho'],['کتنا','kitna'],['کتنی','kitni'],['باقی','baqi'],['ادھار','udhar'],
+    ['جمع','jama'],['کسٹمر','customer'],['اسٹاک','stock'],['بلٹی','builty'],['خرید','kharid'],
+    ['انگلش','english'],['اردو','urdu']
+  ];
+  badlo.forEach(function(b){ s = s.split(b[0]).join(b[1]); });
+  return s;
+}
+
+function zubanPehchano(q) {
+  if (/[\u0600-\u06FF]/.test(q)) { JAWAB_LANG = 'ur-PK'; return; }
+  if (MIC_LANG == 'en-US') { JAWAB_LANG = 'en-US'; return; }
+  let eng = ['what','show','find','search','balance','how','much','please','tell','today','make','receipt','english'];
+  let t = ' ' + q.toLowerCase() + ' ';
+  let ginti = eng.filter(function(w){ return t.indexOf(' ' + w + ' ') > -1; }).length;
+  JAWAB_LANG = ginti >= 1 ? 'en-US' : 'ur-PK';
+}
+
+function englishKaro(t) {
+  let badlo = [
+    ['Ho gaya','Done'],['Parchi ban gayi','Receipt created'],['Parchi delete ho gayi','Receipt deleted'],
+    ['Parchi nahi mili','Receipt not found'],['Token nahi mila','Token not found'],['Mil gaya','Found'],
+    ['Aaj ka hisab','Today account'],['Hisab','Account'],['Udhar','Credit'],['Jama','Received'],
+    ['Baqi','Balance'],['Rakam','Amount'],['Bacha','Left'],['ka customer ban gaya','customer created'],
+    ['Phone lazmi hai. Dobara bolo','Phone is required. Say again'],
+    ['Bolo dost. Parchi banao. Hisab batao. Token dhundho. Aaj ka hisab batao. Delete karo. Khata likho.',
+     'Say please. Make receipt. Tell account. Find token. Tell today account. Delete. Write ledger.'],
+    ['cheezein mili','items found'],['cheezein mil gayi, neeche dekho','items found, see below'],
+    ['Nahi mila','Not found'],['Stock me','In stock'],['add ho gaya','added'],
+    ['ka khata likh diya','ledger written']
+  ];
+  badlo.forEach(function(b){ t = t.split(b[0]).join(b[1]); });
+  return t;
+}
+
+speak = function(t) {
+  try {
+    clearTimeout(speakTimer);
+    if (window.speechSynthesis && speechSynthesis.cancel) speechSynthesis.cancel();
+    let saaf = String(t);
+    if (JAWAB_LANG == 'en-US') saaf = englishKaro(saaf);
+    saaf = saaf.replace(/[.|:#]/g, ', ').replace(/\s+/g, ' ');
+    speakTimer = setTimeout(function() {
+      let u = new SpeechSynthesisUtterance(saaf);
+      u.lang = JAWAB_LANG;
+      u.rate = 0.98;
+      u.pitch = 1;
+      u.volume = 1;
+      try {
+        if (speechSynthesis.getVoices) {
+          let vs = speechSynthesis.getVoices(), best = null;
+          for (let i = 0; i < vs.length; i++) {
+            if (JAWAB_LANG == 'ur-PK' && vs[i].lang.toLowerCase().indexOf('ur') == 0) { best = vs[i]; break; }
+            if (JAWAB_LANG == 'en-US' && vs[i].lang.toLowerCase().indexOf('en') == 0 && vs[i].name.indexOf('Google') > -1) { best = vs[i]; break; }
+          }
+          if (best) u.voice = best;
+        }
+      } catch(e) {}
+      speechSynthesis.speak(u);
+    }, 80);
+  } catch(e) {}
+};
+
+let NAAM = [
+  ['ahmed','احمد'],['muhammad','محمد'],['mohammad','محمد'],['ali','علی'],['hassan','حسن'],
+  ['hussain','حسین'],['aslam','اسلم'],['hafiz','حافظ'],['usman','عثمان'],['umar','عمر'],
+  ['bilal','بلال'],['hamza','حمزہ'],['imran','عمران'],['irfan','عرفان'],['naveed','نوید'],
+  ['shahid','شاہد'],['zahid','زاہد'],['rashid','رشید'],['khalid','خالد'],['tariq','طارق'],
+  ['asif','آصف'],['arif','عارف'],['shafiq','شفیق'],['rafiq','رفیق'],['sadiq','صادق'],
+  ['akram','اکرم'],['ikram','اکرام'],['ghulam','غلام'],['allah','اللہ'],['din','دین'],
+  ['bakhsh','بخش'],['noor','نور'],['iqbal','اقبال'],['javed','جاوید'],['naseer','نصیر'],
+  ['bashir','بشیر'],['nazir','نذیر'],['munir','منیر'],['saleem','سلیم'],['karim','کریم'],
+  ['rahim','رحیم'],['aziz','عزیز'],['latif','لطیف'],['hanif','حنیف'],['sharif','شریف'],
+  ['yousaf','یوسف'],['yousuf','یوسف'],['ibrahim','ابراہیم'],['ismail','اسماعیل'],
+  ['ishaq','اسحاق'],['yaqoob','یعقوب'],['ayub','ایوب'],['zakir','ذاکر'],['shakir','شاکر'],
+  ['sabir','صابر'],['qadir','قادر'],['waheed','وحید'],['saeed','سعید'],['hameed','حمید'],
+  ['majeed','مجید'],['rasheed','رشید'],['farooq','فاروق'],['siddique','صدیق'],['siddiq','صدیق'],
+  ['abbasi','عباسی'],['khan','خان'],['malik','ملک'],['sheikh','شیخ'],['chaudhry','چوہدری'],
+  ['rana','رانا'],['raja','راجہ'],['bhatti','بھٹی'],['gujjar','گجر'],['arain','ارائیں'],
+  ['lahore','لاہور'],['kasur','قصور'],['okara','اوکاڑہ'],['multan','ملتان'],['faisalabad','فیصل آباد']
+];
+
+function naamBadlo(s) {
+  let lafz = s.split(/[^a-z0-9\u0600-\u06FF]+/);
+  NAAM.forEach(function(n) {
+    if (lafz.indexOf(n[0]) > -1) s += ' ' + n[1];
+    if (lafz.indexOf(n[1]) > -1) s += ' ' + n[0];
+  });
+  return s;
+}
+
+function naamRomanKaro(s) {
+  NAAM.forEach(function(n){ s = s.split(n[1]).join(n[0]); });
+  return s;
+}
+function urduRoman(s) {
+  let map = {'ا':'a','آ':'a','ب':'b','پ':'p','ت':'t','ٹ':'t','ث':'s','ج':'j','چ':'ch','ح':'h','خ':'kh','د':'d','ڈ':'d','ذ':'z','ر':'r','ڑ':'r','ز':'z','ژ':'zh','س':'s','ش':'sh','ص':'s','ض':'z','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ک':'k','گ':'g','ل':'l','م':'m','ن':'n','ں':'n','و':'o','ہ':'h','ھ':'h','ء':'','ی':'i','ے':'e','ئ':'i','ؤ':'o'};
+  return String(s).split('').map(function(c){ return map[c] !== undefined ? map[c] : c; }).join('');
+}
+function haddi(w) {
+  return String(w).replace(/[aeiou]/g, '');
+}
+function lafzMila(s, w) {
+  let hisse = s.split(/[^a-z0-9\u0600-\u06FF]+/);
+  return hisse.some(function(h){
+    if (h == w) return true;
+    if (/^[0-9]+$/.test(w) && w.length >= 4 && h.slice(-w.length) == w) return true;
+    return w.length >= 4 && h.indexOf(w) == 0;
+  });
+}
+
+function safeHTML(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function buttonDabao(naam) {
+  let els = document.querySelectorAll('button, a, [onclick]');
+  for (let e of els) {
+    if ((e.innerText || '').toLowerCase().includes(naam.toLowerCase())) { e.click(); return true; }
+  }
+  return false;
+}
+
+function sectionKholo(naam, r) {
+  let map = {'Customer':'cust','Parchi':'repair','Khata':'khata','Stock':'stock','Builty':'builty','Kharid':'kharid','Nayi Machine':'nayi','Roz Ka Hisab':'roz'};
+  if (map[naam] && typeof show == 'function') show(map[naam]); setTimeout(()=>document.getElementById('sec-'+map[naam])?.scrollIntoView({behavior:'smooth'}),100);
+  setTimeout(function() {
+    let q = r ? (r.token || r.id || r.naam || r.name || '') : '';
+    if (!q) return;
+    let boxes = document.querySelectorAll('input');
+    for (let b of boxes) {
+      if ((b.placeholder || '').toUpperCase().includes('YAHAN') && b.offsetParent) {
+        b.value = q;
+        b.dispatchEvent(new Event('input', {bubbles: true}));
+        b.scrollIntoView();
+        break;
+      }
+    }
+  }, 300);
+}function dhundhoSab(q) {
+  q = numberBadlo(q);
+    let ql = q.toLowerCase();
+  if ((ql.includes('kholo') || ql.includes('کھولو')) && (ql.includes('wala') || ql.includes('wali') || ql.includes('والا') || ql.includes('والی') || ql.trim().split(/\s+/).length <= 3)) {
+    let sec = '';
+    if (ql.includes('parchi') || ql.includes('پرچی')) sec = 'Parchi';
+    else if (ql.includes('customer') || ql.includes('کسٹمر')) sec = 'Customer';
+    else if (ql.includes('stock') || ql.includes('اسٹاک')) sec = 'Stock';
+    else if (ql.includes('builty') || ql.includes('بلٹی')) sec = 'Builty';
+    else if (ql.includes('kharid') || ql.includes('خرید')) sec = 'Kharid';
+    else if (ql.includes('machine') || ql.includes('مشین')) sec = 'Nayi Machine';
+    else if (ql.includes('roz') || ql.includes('روز')) sec = 'Roz Ka Hisab';
+    else if (ql.includes('khata') || ql.includes('کھات')) sec = 'Khata';
+    if (sec) { sectionKholo(sec); speak(sec + ' khol diya'); settimeout(function(){document.getelementbyid('sec-ai').classlist.remove('hidden');document.getelementbyid('aichat').scrollintoview({behavior:'smooth',block:'center'});},900); return true; }
+  }
+  let tokenWala = q.toLowerCase().match(/token\s*([0-9]+)/);
+  let tokenNum = tokenWala ? tokenWala[1] : null;
+  let rok = ['dhundho','dhundo','batao','dikhao','ka','ki','ke','hai','kitna','kitni','mujhe','wala','wali','parchi','khata','hisab','token','show','find','search','please','tell','me','the','what','is','balance','baqi','make','receipt','today','account','saari','sari','sab','kholo','khol',
+             'بتاؤ','دکھاؤ','ڈھونڈو','کا','کی','کے','ہے','کتنا','کتنی','مجھے','والا','والی','پرچی','کھاتہ','حساب','باقی'];
+  let lafz = q.toLowerCase().replace(/[^\w\u0600-\u06FF ]/g, ' ').split(/\s+/)
+    .filter(function(w){ return (w.length > 1 || /^[0-9]$/.test(w)) && rok.indexOf(w) < 0; });
+  let sectionMap = [['stock','Stock'],['builty','Builty'],['kharid','Kharid'],['customer','Customer'],['parchiyan','Parchi'],['parchi','Parchi'],['khata','Khata']];
+  let sectionWala = null;
+  sectionMap.forEach(function(sm){
+    if (lafz.indexOf(sm[0]) > -1 || q.toLowerCase().split(/\s+/).indexOf(sm[0]) > -1) sectionWala = sm[1];
+  });
+  lafz = lafz.filter(function(w){
+    return !sectionMap.some(function(sm){ return sm[0] == w; });
+  });
+  let asalLafz = lafz.slice();
+  asalLafz.forEach(function(w){
+    let r = urduRoman(w);
+    lafz.push(r);
+    lafz.push(haddi(r));
+    lafz.push(haddi(w));
+  });
+  lafz = naamBadlo(lafz.join(' ')).split(/\s+/).filter(function(w){ return w; });  if (!lafz.length && !tokenNum && !sectionWala) return false;
+  let hisse = [
+    ['Customer', DB.cust], ['Parchi', DB.repair], ['Khata', DB.khata],
+    ['Stock', DB.stock], ['Builty', DB.builty], ['Kharid', DB.kharid],
+    ['Nayi Machine', DB.nayi], ['Roz Ka Hisab', DB.roz]
+  ];
+  let mile = [];
+  hisse.forEach(function(h) {
+        if (sectionWala && lafz.length && h[0] != sectionWala) return;
+    (h[1] || []).forEach(function(r) {
+      if (tokenNum) {
+        if (h[0] == 'Parchi' && String(r.token) == tokenNum) mile.push([h[0], r, 99]);
+        if (h[0] == 'Roz Ka Hisab' && String(r.detail || '').indexOf('Token ' + tokenNum) > -1) mile.push([h[0], r, 98]);
+        return;
+      }
+      if (sectionWala && !lafz.length) {
+        if (h[0] == sectionWala) mile.push([h[0], r, 50]);
+        return;
+      }
+      let copy = Object.assign({}, r); delete copy.photo;
+      let s = Object.values(copy).map(function(v){
+        return (v && typeof v == 'object') ? JSON.stringify(v) : v;
+      }).join(' ').toLowerCase();
+      s = naamBadlo(s);
+            s += ' ' + urduRoman(s);
+      s += ' ' + s.split(/[^a-z0-9\u0600-\u06FF]+/).map(function(w){ return haddi(w); }).join(' ');
+      let score = lafz.filter(function(w){ return lafzMila(s, w); }).length;
+      if (score) mile.push([h[0], r, score]);
+    });
+  });
+  if (!mile.length) return false;
+  mile.sort(function(a, b){ return b[2] - a[2]; });
+  let eng = JAWAB_LANG == 'en-US';
+  let html = '<div class="msg me"><b>TUM:</b> ' + safeHTML(q) + '</div>';
+  let bolna = eng ? 'Found, ' + mile.length + ' items, ' : 'Mil gaya, ' + mile.length + ' cheezein mili, ';
+  mile.forEach(function(m, i) {
+    let r = m[1];
+    let line = m[0] + ': ' + (r.name || r.dukaan || r.cheez || r.detail || '') +
+      (r.token ? ' | Token ' + r.token : '') +
+      (r.num ? ' | Builty ' + r.num : '') +
+      (r.phone ? ' | ' + r.phone : '') +
+      (r.gaon ? ' | ' + r.gaon : '') +
+      (r.machine ? ' | ' + r.machine : '') +
+      (r.city ? ' | ' + r.city : '') +
+      (r.cheez ? ' | ' + r.cheez : '') +
+      (r.qty !== undefined ? ' | Qty ' + r.qty : '') +
+      (r.price !== undefined ? ' | Qeemat ' + r.price : '') +
+      (r.total !== undefined ? ' | Total ' + r.total : '') +
+      (r.baqi !== undefined ? ' | ' + (eng ? 'Balance ' : 'Baqi ') + r.baqi : '') +
+      (r.amount !== undefined ? ' | ' + (eng ? 'Amount ' : 'Rakam ') + r.amount : '') +
+      (r.left !== undefined ? ' | ' + (eng ? 'Left ' : 'Bacha ') + r.left : '') +
+      (r.bechi !== undefined ? ' | Bechi ' + r.bechi : '') +
+      (r.bachat !== undefined ? ' | Bachat ' + r.bachat : '') +
+      (r.warranty ? ' | Warranty ' + r.warranty : '') +
+      (r.status ? ' | ' + r.status : '') +
+      (r.date ? ' | ' + r.date : '');
+    html += '<div class="msg ai">' + safeHTML(line) + '</div>';
+    if (i < 1) bolna += line + ', ';
+  });
+  let chat = document.getElementById('aiChat');
+  chat.innerHTML += html;
+  chat.scrollTop = chat.scrollHeight;
+  document.getElementById('aiAns').innerText = eng
+    ? mile.length + ' items found, see below'
+    : mile.length + ' cheezein mil gayi, neeche dekho';
+  speak(bolna);
+  if (mile.length) sectionKholo(mile[0][0], mile[0][1]); setTimeout(function(){document.getElementById('sec-ai').classList.remove('hidden');document.getElementById('aiChat').scrollIntoView({behavior:'smooth',block:'center'});},900);
+  return true;
+}
+
+function puraneKeLiyeSet(q) {
+  q = naamRomanKaro(q);
+  let t = q.toLowerCase();
+  if (t.indexOf('english me') > -1) return 'english me';
+  if (t.indexOf('urdu me') > -1) return 'urdu me';
+  if (t.indexOf('aaj') > -1 || t.indexOf('today') > -1) return 'aaj';
+  if (t.indexOf('parchi') > -1 && t.indexOf('banao') > -1) {
+    let saaf = t.replace(/\budhar\b|\bjama\b|\bkhata\b|\bcustomer\b|\bnaya\b|\bstock\b/g, ' ');
+    let baad = saaf.split('banao')[1];
+    let pehle = saaf.split('parchi')[0].replace(/\bki\b|\bka\b/g, ' ').trim();
+    if (baad && baad.trim() && !pehle) {
+      let hisse = baad.trim().split(/\s+/);
+      return hisse[0] + ' ki parchi banao ' + hisse.slice(1).join(' ');
+    }
+    return saaf;
+  }
+  if (t.indexOf('khata') > -1 && (t.indexOf('likho') > -1 || t.indexOf('udhar') > -1 || t.indexOf('jama') > -1)) {
+    let amtM = t.match(/([0-9]+)/);
+    let amt = amtM ? amtM[1] : '500';
+    let type = t.indexOf('jama') > -1 ? 'jama' : 'udhar';
+    let nm = t.replace(/khata|likho|udhar|jama|ka|ki|ke/g, ' ').replace(/[0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return (nm || 'ahmed') + ' ka khata ' + amt + ' ' + type;
+  }
+  if ((t.indexOf('customer') > -1 || t.indexOf('naya') > -1) && t.indexOf('banao') > -1) {
+    let baad = t.split('banao')[1];
+    if (baad && baad.trim()) {
+      let hisse = baad.trim().split(/\s+/);
+      return hisse[0] + ' ka customer ' + hisse.slice(1).join(' ');
+    }
+    return t.replace(/banao/g, ' ').trim();
+  }
+  return q;
+}
+
+let puranaAI = aiLongTalk;
+aiLongTalk = function() {
+  let asal = document.getElementById('aiQ').value.trim();
+  if (!asal) return;
+  zubanPehchano(asal);
+  let q = urduCommandBadlo(numberBadlo(asal));
+  document.getElementById('aiQ').value = q;
+  
+  let t = q.toLowerCase();
+  let stockAdd = t.indexOf('stock') > -1 && (t.indexOf('add') > -1 || t.indexOf('likho') > -1 || t.indexOf('banao') > -1 || t.indexOf('daalo') > -1 || t.indexOf('dalo') > -1);
+  let kaamWala = stockAdd || t.indexOf('banao') > -1 || t.indexOf('delete') > -1 || t.indexOf('aaj') > -1 ||
+                 t.indexOf('likho') > -1 || t.indexOf('make receipt') > -1 || t.indexOf('today') > -1 ||
+                 t.indexOf('english me') > -1 || t.indexOf('urdu me') > -1;
+  
+  let btnNaam = '';
+if (t.split(/\s+/).length <= 3) btnNaam = buttonDabao(q);
+if (btnNaam) {
+  let msg = JAWAB_LANG == 'en-US' ? 'Opened ' + btnNaam : btnNaam + ' khol diya';
+  document.getElementById('aiAns').innerText = msg;
+  speak(msg);
+  document.getElementById('aiQ').value = '';
+  return;
+}               if (!kaamWala) {
+    if (dhundhoSab(q)) {
+      document.getElementById('aiQ').value = '';
+      return;
+    }
+    if (t.indexOf('hisab') < 0 && t.indexOf('khata') < 0) {
+      let msg = JAWAB_LANG == 'en-US' ? 'Not found' : 'Nahi mila';
+      document.getElementById('aiAns').innerText = msg;
+      speak(msg);
+      document.getElementById('aiQ').value = '';
+      return;
+    }
+  }
+  if (JAWAB_LANG == 'en-US') {
+    q = q.replace(/make receipt/gi, 'parchi banao')
+         .replace(/today account/gi, 'aaj ka hisab')
+         .replace(/tell account/gi, 'hisab batao')
+         .replace(/account/gi, 'hisab');
+  }
+  document.getElementById('aiQ').value = puraneKeLiyeSet(q);
+  puranaAI();
+  show('ai');
+  if (JAWAB_LANG == 'en-US') {
+    let ans = document.getElementById('aiAns');
+    ans.innerText = englishKaro(ans.innerText);
+  }
+};
+
+startMic = function() {
+  if (sunRahiHai && micBandKaro) { micBandKaro(); return; }
+  let R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) { alert('Mic nahi chala'); return; }
+  clearTimeout(speakTimer);
+  try { if (window.speechSynthesis && speechSynthesis.cancel) speechSynthesis.cancel(); } catch(e) {}
+  let r = new R(), pura = '', akhri = '', timer, hoGaya = false;
+  r.lang = MIC_LANG;
+  r.continuous = true;
+  r.interimResults = true;
+  r.maxAlternatives = 1;
+  sunRahiHai = true;
+  document.getElementById('micBtn').innerText = '🔴';
+  document.getElementById('aiAns').innerText = MIC_LANG == 'ur-PK' ? 'Sun rahi hun, bolo...' : 'Listening, speak...';
+  function band() {
+    sunRahiHai = false;
+    document.getElementById('micBtn').innerText = '🎤';
+  }
+  function jawabDo() {
+    if (hoGaya) return;
+    hoGaya = true;
+    clearTimeout(timer);
+    try { r.stop(); } catch(e) {}
+    band();
+    let final = (akhri || pura).trim();
+    document.getElementById('aiQ').value = final;
+    if (final) aiLongTalk();
+  }
+  micBandKaro = jawabDo;
+  r.onresult = function(e) {
+    pura = '';
+    let abhi = '';
+    for (let i = 0; i < e.results.length; i++) {
+      if (e.results[i].isFinal) pura += e.results[i][0].transcript + ' ';
+      else abhi += e.results[i][0].transcript;
+    }
+    akhri = pura + abhi;
+    document.getElementById('aiQ').value = akhri; document.getElementById('aiQ').scrollIntoView({block:'center'});
+    clearTimeout(timer);
+    timer = setTimeout(jawabDo, 2000);
+  };
+  r.onend = function() {
+    let final = (akhri || pura).trim();
+    if (final) jawabDo(); else band();
+  };
+  r.onerror = function() {
+    band();
+    if (!(akhri || pura).trim()) document.getElementById('aiAns').innerText = 'Mic nahi chala, dobara dabao';
+  };
+  r.start();
+};
+</script>
+<script>
+let PARTS=[["بکس","Box",850],["شٹل","Shuttle",750],["گولا","Gola",900],["گٹو","Gattu",700],["ویل بش","Wheel Bush",400],["واشر سٹاپ موشن","Washer Stop Motion",100],["بڑی لٹھ","Badi Lath",1200],["چھوٹی لٹھ","Choti Lath",500],["گز سوئی","Gaz Sui",250],["گز پیر","Gaz Pair",250],
+["چمٹا","Chimta",400],["چمٹی","Chimti",350],["لنک","Link",250],["ٹکی چال","Tikki Chaal",200],["سلائیڈ","Slide",200],["نیڈل پلیٹ","Needle Plate",200],["کیم","Came",400],["سٹاپ موشن","Stop Motion",250],["پرزہ چال کمپلیٹ","Purza Chaal Complete",500],["پرزہ چھوٹی لٹھ","Purza Choti Lath",350],
+["کنڈی","Kundi",250],["چول گولا","Chool Gola",80],["سنتری","Santri",500],["نمدہ","Namda",550],["لٹھ بک","Lath Book",500],["لٹھ دندال","Lath Dandal",500],["پرزہ لٹھ دندال","Purza Lath Dandal",250],["پرزہ لٹھ بک","Purza Lath Book",300],["رولر چال","Ruler Chaal",200],["رولر نمدہ","Ruler Namda",200],
+["پیر","Pair",100],["سپرنگ گز پیر","Spring Gaz Pair",80],["ٹوپی گز پیر","Topi Gaz Pair",100],["گز بریکٹ","Gaz Bracket",250],["پیچ ہتھی","Paich Hatthi",70],["پیچ سنتری","Paich Santri",150],["پیچ چمٹا","Paich Chimta",150],["بڑا سنتر","Bada Santar",100],["رولر چمٹی","Ruler Chimti",150],["چھوٹا سنتر","Chota Santar",70],
+["ربڑ فرکی وٹ","Rubber Firki Wat",30],["فرکی وٹ","Firki Wat",400],["پیچ بکس","Paich Box",20],["پیچ سوئی پلیٹ","Paich Sui Plate",10],["پیچ ماتھا","Paich Mattha",10],["پیچ دندال","Paich Dandal",10],["پیچ سٹاپ موشن","Paich Stop Motion",10],["پیچ ٹائم گولا","Paich Time Gola",20],["پیچ چال اندر","Paich Chaal Andar",50],["پیچ چاند","Paich Chand",20],
+["کگی","Kuggi",80],["پیچ کیم","Paich Came",50],["پیچ فرکی وٹ","Paich Firki Wat",10],["تار چھلا","Tar Challa",20],["پیچ تار چھلا","Paich Tar Challa",10],["پیچ گز بریکٹ","Paich Gaz Bracket",10],["تھالی ماتھا","Thali Mattha",30],["سپرنگ ماتھا","Spring Mattha",40],["نٹ ماتھا","Nat Mattha",20],["دو شاخہ ماتھا","Do Shakha Mattha",50],
+["ماتھا","Mattha",400],["ہتھی","Hatthi",1200],["منہ ہتھی","Munh Hatthi",250],["ہینڈل ہتھی کمپلیٹ","Handle Hatthi Complete",350],["کلی ہتھی","Kili Hatthi",50],["نٹ ہتھی","Nat Hatthi",20],["بریکٹ ہتھی","Bracket Hatthi",250],["ویل ہتھی والا","Wheel Hatthi Wala",850],["ویل موٹر والا","Wheel Motor Wala",600],["پٹڑی لکڑ","Patari Lakkad",800],
+["کور بکس","Cover Box",3000],["موٹر","Motor",3500],["پلی موٹر","Puli Motor",100],["کاربن موٹر","Carbon Motor",70],["کاربن فرشتہ موٹر","Carbon Farishta Motor",100],["ایکسیسری بکس","Accessory Box",250],["کلی دھاگہ","Kili Daga",20],["بش گز سوئی","Bush Gaz Sui",100],["کولی گز","Koli Gaz",100],["سوئی نیڈل","Sui Needle",20],
+["سوئی نیڈل کوریا","Sui Needle Korea",30],["بیلٹ موٹر","Belt Motor",80],["بیلٹ موٹر بیگ کلوزر","Belt Motor Bag Closer",200],["کپی بڑی خالی","Kuppy Badi Khali",40],["کپی چھوٹی خالی","Kuppy Choti Khali",20],["کپی بڑی تیل ڈال کر","Kuppy Badi Tel Daal Kar",200],["کپی چھوٹی تیل ڈال کر","Kuppy Choti Tel Daal Kar",80],["تیل آئل لیٹر","Tel Oil Litre",750],["چٹکی","Chutki",100],["کیریئر","Carrier",250],
+["پتی کیریئر","Patti Carrier",100],["پتی ڈبی","Patti Dabbi",50],["کیریئر بغیر پتی","Carrier Baghair Patti",300],["پتی بکس","Patti Box",80],["فرکی","Firki",20],["کنڈی لنک موشن","Kundi Link Motion",1200]];
+try{PARTS=PARTS.concat(JSON.parse(localStorage.myParts||"[]"))}catch(e){}
+let priceEdit={};try{priceEdit=JSON.parse(localStorage.priceEdit||"{}")}catch(e){}
+PARTS.forEach(p=>{if(priceEdit[p[1]]!=null)p[2]=priceEdit[p[1]]});
+let partsDiv=document.getElementById('parts');
+let listDiv=document.createElement('div');listDiv.id='partList';
+listDiv.style.cssText='background:#fff;border:2px solid #333;max-height:260px;overflow:auto;display:none;margin:4px 0';
+partsDiv.after(listDiv);
+let nayaDiv=document.createElement('div');
+nayaDiv.innerHTML='<input id="nayaNaam" placeholder="Naya Part Alag Se Likho" style="width:55%;padding:10px"><input id="nayaKimat" type="number" placeholder="Kimat" style="width:25%;padding:10px"><button type="button" id="nayaAdd" style="padding:10px">+ NAYA PART</button>';
+listDiv.after(nayaDiv);
+let curInput=null;
+partsDiv.addEventListener('input',function(e){
+  let row=e.target.closest('.row');if(!row)return;
+  let ins=row.querySelectorAll('input');
+  if(e.target===ins[1]){let p=PARTS.find(x=>ins[0].value.includes(x[1]));if(p){p[2]=+e.target.value||0;priceEdit[p[1]]=p[2];localStorage.priceEdit=JSON.stringify(priceEdit)}if(window.calcR)calcR();return}
+  if(e.target!==ins[0])return;
+  curInput=e.target;let q=e.target.value.trim().toLowerCase();
+  if(!q){listDiv.style.display='none';return}
+  let milay=PARTS.filter(p=>p[0].includes(q)||p[1].toLowerCase().includes(q));
+  listDiv.innerHTML=milay.map(p=>'<div data-en="'+p[1]+'" style="padding:10px;border-bottom:1px solid #ccc;cursor:pointer">'+p[0]+' - '+p[1]+' <b style="float:right">Rs '+p[2]+'</b></div>').join('');
+  listDiv.style.display=milay.length?'block':'none';
+});
+listDiv.addEventListener('click',function(e){
+  let d=e.target.closest('div[data-en]');if(!d||!curInput)return;
+  let p=PARTS.find(x=>x[1]===d.dataset.en);if(!p)return;
+  let ins=curInput.closest('.row').querySelectorAll('input');
+  ins[0].value=p[0]+' ('+p[1]+')';if(ins[1])ins[1].value=p[2];
+  listDiv.style.display='none';if(window.calcR)calcR();
+});
+document.getElementById('nayaAdd').onclick=function(){
+  let n=document.getElementById('nayaNaam').value.trim(),k=+document.getElementById('nayaKimat').value||0;
+  if(!n)return;
+  let np=[n,n,k];PARTS.push(np);
+  let saved=[];try{saved=JSON.parse(localStorage.myParts||"[]")}catch(e){}
+  saved.push(np);localStorage.myParts=JSON.stringify(saved);
+  if(window.addPart)addPart();
+  let rows=partsDiv.querySelectorAll('.row'),ins=rows[rows.length-1].querySelectorAll('input');
+  ins[0].value=n;if(ins[1])ins[1].value=k;
+  document.getElementById('nayaNaam').value='';document.getElementById('nayaKimat').value='';
+  if(window.calcR)calcR();
+};
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+input,button,#partList div{font-family:'Noto Nastaliq Urdu',serif}
+#partList div{line-height:2.2;font-size:18px}
+</style>
+<script>
+function sheetData(j){
+let rows=j.table.rows.map(r=>r.c.map(c=>c?c.v:''));
+let groups={};
+rows.forEach(r=>{
+if(r[0]=='Parchi'&&r[2]!='DELETE'){
+let p=PARTS.find(x=>x[1]==r[2]);
+if(String(r[3])=='DELETE'){if(p)PARTS.splice(PARTS.indexOf(p),1);}
+else if(p){p[0]=r[1];p[2]=+r[3];}
+else PARTS.push([r[1],r[2],+r[3]]);
+}
+if(r[1]=='DELETE'){
+document.querySelectorAll('button,div').forEach(e=>{
+if(e.children.length<3&&e.innerText&&e.innerText.trim().toUpperCase().includes(String(r[0]).toUpperCase()))e.style.display='none';
+});
+return;
+}
+if(!groups[r[0]])groups[r[0]]=[];
+if(String(r[3])!='DELETE')groups[r[0]].push(r);
+});
+let stockBtn=[...document.querySelectorAll('button,div')].find(e=>e.innerText&&e.innerText.trim()=='STOCK');
+Object.keys(groups).forEach(name=>{
+if(name=='Parchi')return;
+let exists=[...document.querySelectorAll('button,div')].some(e=>e.innerText&&e.innerText.trim().toUpperCase().includes(name.toUpperCase()));
+if(exists||!stockBtn)return;
+let b=document.createElement('button');
+b.innerText=name.toUpperCase();
+b.style.cssText='padding:25px;margin:5px;font-size:18px;border-radius:15px';
+b.onclick=()=>alert(groups[name].map(r=>r[1]+' - '+r[2]+' Rs '+r[3]).join('\n'));
+stockBtn.parentElement.appendChild(b);
+});
+alert('Sheet update ho gayi, kul parts '+PARTS.length);
+}
+let s=document.createElement('script');
+s.src='https://docs.google.com/spreadsheets/d/1bGqZfwayXgPbZ2GHUzWUSOtoP5pHQhcrux8K9657OpM/gviz/tq?tqx=out:json;responseHandler:sheetData';
+document.body.appendChild(s);
+</script></script></body></html>
